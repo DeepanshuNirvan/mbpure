@@ -49,7 +49,7 @@ export default function CategoryGrid() {
               <div key={i} className="aspect-[4/3] rounded-2xl shimmer" />
             ))
             : categories.slice(0, 6).map((cat, i) => (
-              <CategoryCard key={cat._id} category={cat} index={i} />
+              <CategoryCard key={cat.id || cat._id || i} category={cat} index={i} />
             ))}
         </div>
 

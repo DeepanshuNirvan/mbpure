@@ -64,8 +64,12 @@ export default {
         }
       },
       fontFamily: {
+        heading: ['var(--font-heading)', 'Georgia', 'serif'],
+        body: ['var(--font-body)', 'system-ui', 'sans-serif'],
         bodoni: ['"Bodoni Moda"', 'Georgia', 'serif'],
         jost: ['Jost', 'system-ui', 'sans-serif'],
+        cormorant: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        dmsans: ['"DM Sans"', 'system-ui', 'sans-serif'],
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',

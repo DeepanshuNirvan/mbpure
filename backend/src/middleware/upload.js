@@ -20,6 +20,8 @@ const storage = multer.diskStorage({
       subfolder = 'products';
     } else if (routePath.includes('blog')) {
       subfolder = 'blogs';
+    } else if (routePath.includes('setting')) {
+      subfolder = 'logos';
     } else if (routePath.includes('media')) {
       const mediaType = req.body.type || 'misc';
       if (mediaType === 'banner') subfolder = 'banners';

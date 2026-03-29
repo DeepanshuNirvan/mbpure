@@ -11,7 +11,8 @@ const blogSchema = Joi.object({
   tags: Joi.array().items(Joi.string()).default([]),
   isPublished: Joi.boolean().default(false),
   metaTitle: Joi.string().max(255).optional().allow('', null),
-  metaDescription: Joi.string().optional().allow('', null)
+  metaDescription: Joi.string().optional().allow('', null),
+  badgeLabel: Joi.string().max(60).optional().allow('', null)
 });
 
 const blogUpdateSchema = blogSchema.fork(['title', 'content'], (f) => f.optional());
@@ -75,4 +76,28 @@ const deleteBlog = async (req, res, next) => {
   }
 };
 
-module.exports = { getBlogs, getBlog, createBlog, updateBlog, deleteBlog };
+const togglePublish = async (req, res, next) => {
+  try {
+    const { Blog } = require('../../models');
+    const blog = await Blog.findByPk(req.params.id);
+    if (!blog) return errorResponse(res, 'Blog not found', 404);
+    const isPublished = req.body.isPublished !== undefined ? Boolean(req.body.isPublished) : !blog.isPublished;
+    await blog.update({ isPublished, publishedAt: isPublished ? new Date() : null });
+    return successResponse(res, { id: blog.id, isPublished }, 'Blog publish status updated');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getBlogById = async (req, res, next) => {
+  try {
+    const { Blog } = require('../../models');
+    const blog = await Blog.findByPk(req.params.id);
+    if (!blog) return errorResponse(res, 'Blog not found', 404);
+    return successResponse(res, blog);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getBlogs, getBlog, getBlogById, createBlog, updateBlog, deleteBlog, togglePublish };

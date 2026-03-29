@@ -61,7 +61,7 @@ export default function BlogPreview() {
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {blogs.slice(0, 3).map((blog, i) => (
-            <ScrollReveal key={blog._id} delay={i * 0.12}>
+            <ScrollReveal key={blog.id || blog._id || i} delay={i * 0.12}>
               <Link to={`/blog/${blog.slug}`} className="block group">
                 <div className="rounded-2xl overflow-hidden"
                   style={{

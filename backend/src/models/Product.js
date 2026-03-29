@@ -97,6 +97,17 @@ const defineProduct = (sequelize) => {
     viewCount: {
       type: DataTypes.INTEGER,
       defaultValue: 0
+    },
+    customBadge: {
+      type: DataTypes.STRING(60),
+      allowNull: true,
+      comment: 'Custom badge text, e.g. "Hot Offer", "Today\'s Pick"'
+    },
+    badgeColor: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      defaultValue: 'gold',
+      comment: 'Badge color key: gold, red, green, blue, purple, orange'
     }
   }, {
     tableName: 'products',

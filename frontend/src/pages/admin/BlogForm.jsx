@@ -163,6 +163,14 @@ export default function BlogForm() {
               </div>
             </div>
 
+            {/* Badge */}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 className="font-jost font-semibold text-gray-900 mb-3">Overlay Badge</h2>
+              <input {...register('badgeLabel')} placeholder="e.g. Featured, Trending, Must Read"
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+              <p className="text-[11px] font-jost text-gray-400 mt-1">Shows as overlay on blog card image</p>
+            </div>
+
             {/* Publish */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
               <label className="flex items-center justify-between cursor-pointer">

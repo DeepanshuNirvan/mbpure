@@ -57,6 +57,11 @@ const defineBlog = (sequelize) => {
     viewCount: {
       type: DataTypes.INTEGER,
       defaultValue: 0
+    },
+    badgeLabel: {
+      type: DataTypes.STRING(60),
+      allowNull: true,
+      comment: 'Overlay badge label, e.g. "Featured", "Trending"'
     }
   }, {
     tableName: 'blogs',

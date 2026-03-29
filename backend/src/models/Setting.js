@@ -25,7 +25,7 @@ const defineSetting = (sequelize) => {
       allowNull: true
     },
     group: {
-      type: DataTypes.ENUM('general', 'theme', 'contact', 'social', 'seo', 'payment'),
+      type: DataTypes.ENUM('general', 'theme', 'typography', 'contact', 'social', 'seo', 'payment', 'badges'),
       defaultValue: 'general'
     }
   }, {
@@ -33,9 +33,7 @@ const defineSetting = (sequelize) => {
     timestamps: true
   });
 
-  Setting.associate = (models) => {
-    // No associations needed
-  };
+  Setting.associate = () => {};
 
   return Setting;
 };

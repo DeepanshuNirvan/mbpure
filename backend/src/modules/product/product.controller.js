@@ -21,7 +21,9 @@ const productCreateSchema = Joi.object({
   unit: Joi.string().valid('g', 'kg', 'ml', 'l', 'pcs').default('g'),
   nutritionalInfo: Joi.object().default({}),
   metaTitle: Joi.string().max(255).optional().allow('', null),
-  metaDescription: Joi.string().optional().allow('', null)
+  metaDescription: Joi.string().optional().allow('', null),
+  customBadge: Joi.string().max(60).optional().allow('', null),
+  badgeColor: Joi.string().max(20).optional().allow('', null)
 });
 
 const productUpdateSchema = productCreateSchema.fork(
@@ -179,6 +181,37 @@ const addReview = async (req, res, next) => {
   }
 };
 
+const toggleField = async (req, res, next) => {
+  try {
+    const { Product } = require('../../models');
+    const { field, value } = req.body;
+    const allowed = ['isActive', 'isFeatured', 'isBestSeller', 'isNew'];
+    if (!allowed.includes(field)) {
+      return errorResponse(res, `Invalid field. Must be one of: ${allowed.join(', ')}`, 400);
+    }
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return errorResponse(res, 'Product not found', 404);
+    const newValue = value !== undefined ? value : !product[field];
+    await product.update({ [field]: newValue });
+    return successResponse(res, { id: product.id, [field]: newValue }, 'Product field updated');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getProductById = async (req, res, next) => {
+  try {
+    const { Product, Category } = require('../../models');
+    const product = await Product.findByPk(req.params.id, {
+      include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'slug'] }]
+    });
+    if (!product) return errorResponse(res, 'Product not found', 404);
+    return successResponse(res, product);
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getProducts,
   getProduct,
@@ -191,5 +224,7 @@ module.exports = {
   removeProductImage,
   updateStock,
   getProductReviews,
-  addReview
+  addReview,
+  toggleField,
+  getProductById,
 };

@@ -7,6 +7,7 @@ const { authenticate, requireAdmin } = require('../../middleware/auth');
 router.use(authenticate, requireAdmin);
 
 router.get('/dashboard', adminController.getDashboard);
+router.get('/dashboard/revenue', adminController.getRevenueChart);
 router.get('/orders', adminController.getOrders);
 router.get('/products', adminController.getProducts);
 router.get('/customers', adminController.getCustomers);

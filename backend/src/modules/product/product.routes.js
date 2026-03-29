@@ -13,6 +13,8 @@ router.get('/:id/reviews', productController.getProductReviews);
 router.post('/:id/reviews', productController.addReview);
 
 // Admin routes
+router.get('/by-id/:id', authenticate, requireAdmin, productController.getProductById);
+router.patch('/:id/toggle', authenticate, requireAdmin, productController.toggleField);
 router.post('/', authenticate, requireAdmin, productController.createProduct);
 router.put('/:id', authenticate, requireAdmin, productController.updateProduct);
 router.delete('/:id', authenticate, requireAdmin, productController.deleteProduct);

@@ -1,10 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminGetSettings, adminUpdateSettingsWithFiles } from '../../api/admin'
-import { Save, Upload, Plus, X, User } from 'lucide-react'
+import { Save, Upload, Plus, X } from 'lucide-react'
+import { FONT_PAIRS } from '../../hooks/useFontLoader'
 import toast from 'react-hot-toast'
 
-const TABS = ['General', 'Theme', 'Contact', 'Payment', 'SEO', 'Team']
+const TABS = ['General', 'Theme', 'Typography', 'Badges', 'Contact', 'Payment', 'SEO', 'Team']
+
+const BADGE_COLOR_OPTIONS = [
+  { key: 'gold',   label: 'Gold',   bg: '#D4AF37', color: '#1a1a1a' },
+  { key: 'red',    label: 'Red',    bg: '#e63946', color: '#fff' },
+  { key: 'green',  label: 'Green',  bg: '#2d6a4f', color: '#fff' },
+  { key: 'blue',   label: 'Blue',   bg: '#1d3557', color: '#fff' },
+  { key: 'purple', label: 'Purple', bg: '#6a0572', color: '#fff' },
+  { key: 'orange', label: 'Orange', bg: '#e07a5f', color: '#fff' },
+]
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('General')
@@ -12,6 +22,8 @@ export default function Settings() {
   const [logoFile, setLogoFile] = useState(null)
   const [logoPreview, setLogoPreview] = useState('')
   const [team, setTeam] = useState([])
+  const [productBadges, setProductBadges] = useState([])
+  const [blogBadges, setBlogBadges] = useState([])
   const logoRef = useRef(null)
   const queryClient = useQueryClient()
 
@@ -24,7 +36,9 @@ export default function Settings() {
     if (data?.settings) {
       setSettings(data.settings)
       setLogoPreview(data.settings.logo || '')
-      setTeam(data.settings.team || [])
+      try { setTeam(JSON.parse(data.settings.managementTeam || '[]')) } catch { setTeam([]) }
+      try { setProductBadges(JSON.parse(data.settings.productBadges || '[]')) } catch { setProductBadges([]) }
+      try { setBlogBadges(JSON.parse(data.settings.blogBadges || '[]')) } catch { setBlogBadges([]) }
     }
   }, [data])
 
@@ -36,7 +50,12 @@ export default function Settings() {
 
   const handleSave = () => {
     const formData = new FormData()
-    const s = { ...settings, team }
+    const s = {
+      ...settings,
+      managementTeam: JSON.stringify(team),
+      productBadges: JSON.stringify(productBadges),
+      blogBadges: JSON.stringify(blogBadges),
+    }
     formData.append('settings', JSON.stringify(s))
     if (logoFile) formData.append('logo', logoFile)
     mutation.mutate(formData)
@@ -134,41 +153,177 @@ export default function Settings() {
                 }} />
             </div>
             <Input label="Site Name" path="siteName" placeholder="MB Pure" />
-            <Input label="Tagline" path="tagline" placeholder="Pure Flavors, Pure Life" />
+            <Input label="Tagline" path="siteTagline" placeholder="Pure & Natural FMCG Products" />
+          </div>
+        )}
+
+        {activeTab === 'Typography' && (
+          <div className="space-y-6 max-w-2xl">
+            <div>
+              <p className="text-xs font-jost font-semibold text-gray-500 uppercase tracking-wider mb-4">Font Pair</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {Object.entries(FONT_PAIRS).map(([key, pair]) => {
+                  const selected = (settings.fontPair || 'cormorant-dmsans') === key
+                  return (
+                    <button key={key} type="button"
+                      onClick={() => {
+                        setSettings(prev => ({
+                          ...prev,
+                          fontPair: key,
+                          headingFont: pair.heading,
+                          bodyFont: pair.body,
+                          fontImportUrl: pair.url,
+                        }))
+                      }}
+                      className="text-left p-4 rounded-2xl border-2 transition-all"
+                      style={{
+                        borderColor: selected ? '#D4AF37' : '#e5e7eb',
+                        background: selected ? 'rgba(212,175,55,0.05)' : 'white',
+                      }}>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-jost font-semibold text-gray-500">{pair.label}</span>
+                        {selected && (
+                          <span className="text-[10px] font-jost font-bold px-2 py-0.5 rounded-full"
+                            style={{ background: '#D4AF37', color: '#1a1a1a' }}>Active</span>
+                        )}
+                      </div>
+                      <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: `"${pair.heading}", Georgia, serif` }}>
+                        {pair.preview}
+                      </p>
+                      <p className="text-sm text-gray-500 mt-1" style={{ fontFamily: `"${pair.body}", system-ui, sans-serif` }}>
+                        {pair.heading} + {pair.body}
+                      </p>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-gray-100 pt-5">
+              <p className="text-xs font-jost font-semibold text-gray-500 uppercase tracking-wider mb-3">Homepage Content</p>
+              <div className="space-y-3">
+                <Input label="Hero Tagline" path="heroTagline" placeholder="Pure Flavors, Pure Life" />
+                <Input label="Hero Subtitle" path="heroSubtitle" placeholder="Premium spices, dry fruits..." />
+                <Input label="Featured Products Section Title" path="homepageSectionTitle1" placeholder="Our Bestsellers" />
+                <Input label="Categories Section Title" path="homepageSectionTitle2" placeholder="Explore Our Range" />
+                <Input label="Blog Section Title" path="homepageSectionTitle3" placeholder="Latest from the Blog" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'Badges' && (
+          <div className="space-y-8 max-w-2xl">
+            {/* Product Badges */}
+            <div>
+              <p className="text-xs font-jost font-semibold text-gray-500 uppercase tracking-wider mb-4">Product Badges</p>
+              <div className="space-y-2">
+                {productBadges.map((badge, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50">
+                    <span className="w-5 h-5 rounded-full flex-shrink-0"
+                      style={{ background: badge.bg || '#D4AF37' }} />
+                    <input value={badge.label} onChange={e => setProductBadges(prev => prev.map((b, j) => j === i ? {...b, label: e.target.value} : b))}
+                      className="flex-1 px-2 py-1 text-sm font-jost rounded-lg border border-gray-200 focus:outline-none focus:border-yellow-400 bg-white" />
+                    <div className="flex gap-1">
+                      {BADGE_COLOR_OPTIONS.map(opt => (
+                        <button key={opt.key} type="button"
+                          onClick={() => setProductBadges(prev => prev.map((b, j) => j === i ? {...b, bg: opt.bg, color: opt.color} : b))}
+                          className="w-5 h-5 rounded-full border-2 transition-all"
+                          style={{
+                            background: opt.bg,
+                            borderColor: badge.bg === opt.bg ? '#1a1a1a' : 'transparent',
+                          }} />
+                      ))}
+                    </div>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <span className="text-[11px] font-jost text-gray-500">On</span>
+                      <div className="w-8 h-4 rounded-full relative transition-colors"
+                        style={{ background: badge.enabled ? '#D4AF37' : '#e5e7eb' }}
+                        onClick={() => setProductBadges(prev => prev.map((b, j) => j === i ? {...b, enabled: !b.enabled} : b))}>
+                        <div className="absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all"
+                          style={{ left: badge.enabled ? 'calc(100% - 14px)' : '2px' }} />
+                      </div>
+                    </label>
+                  </div>
+                ))}
+                <button type="button"
+                  onClick={() => setProductBadges(prev => [...prev, { key: `custom_${Date.now()}`, label: 'New Badge', color: '#fff', bg: '#D4AF37', enabled: true }])}
+                  className="flex items-center gap-2 text-sm font-jost text-gray-500 hover:text-yellow-600 transition-colors">
+                  <Plus size={14} /> Add Badge
+                </button>
+              </div>
+            </div>
+
+            {/* Blog Badges */}
+            <div>
+              <p className="text-xs font-jost font-semibold text-gray-500 uppercase tracking-wider mb-4">Blog Badges</p>
+              <div className="space-y-2">
+                {blogBadges.map((badge, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50">
+                    <span className="w-5 h-5 rounded-full flex-shrink-0"
+                      style={{ background: badge.bg || '#D4AF37' }} />
+                    <input value={badge.label} onChange={e => setBlogBadges(prev => prev.map((b, j) => j === i ? {...b, label: e.target.value} : b))}
+                      className="flex-1 px-2 py-1 text-sm font-jost rounded-lg border border-gray-200 focus:outline-none focus:border-yellow-400 bg-white" />
+                    <div className="flex gap-1">
+                      {BADGE_COLOR_OPTIONS.map(opt => (
+                        <button key={opt.key} type="button"
+                          onClick={() => setBlogBadges(prev => prev.map((b, j) => j === i ? {...b, bg: opt.bg, color: opt.color} : b))}
+                          className="w-5 h-5 rounded-full border-2 transition-all"
+                          style={{
+                            background: opt.bg,
+                            borderColor: badge.bg === opt.bg ? '#1a1a1a' : 'transparent',
+                          }} />
+                      ))}
+                    </div>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <span className="text-[11px] font-jost text-gray-500">On</span>
+                      <div className="w-8 h-4 rounded-full relative transition-colors"
+                        style={{ background: badge.enabled ? '#D4AF37' : '#e5e7eb' }}
+                        onClick={() => setBlogBadges(prev => prev.map((b, j) => j === i ? {...b, enabled: !b.enabled} : b))}>
+                        <div className="absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all"
+                          style={{ left: badge.enabled ? 'calc(100% - 14px)' : '2px' }} />
+                      </div>
+                    </label>
+                  </div>
+                ))}
+                <button type="button"
+                  onClick={() => setBlogBadges(prev => [...prev, { key: `custom_${Date.now()}`, label: 'New Badge', color: '#fff', bg: '#D4AF37', enabled: true }])}
+                  className="flex items-center gap-2 text-sm font-jost text-gray-500 hover:text-yellow-600 transition-colors">
+                  <Plus size={14} /> Add Badge
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
         {activeTab === 'Contact' && (
           <div className="space-y-4 max-w-xl">
-            <Input label="Phone" path="contact.phone" placeholder="+91 XXXXX XXXXX" />
-            <Input label="Email" path="contact.email" type="email" placeholder="info@mbpure.com" />
-            <Input label="Address" path="contact.address" placeholder="Full address" />
-            <div className="border-t border-gray-100 pt-4">
-              <p className="text-xs font-jost font-semibold text-gray-500 uppercase tracking-wider mb-3">Social Links</p>
-              {['instagram', 'facebook', 'twitter', 'youtube'].map(platform => (
-                <Input key={platform} label={platform.charAt(0).toUpperCase() + platform.slice(1)} path={`social.${platform}`}
-                  placeholder={`https://${platform}.com/...`} />
-              ))}
-            </div>
+            <Input label="Phone" path="phone" placeholder="+91 XXXXX XXXXX" />
+            <Input label="WhatsApp" path="whatsapp" placeholder="+91 XXXXX XXXXX" />
+            <Input label="Email" path="email" type="email" placeholder="info@mbpure.com" />
+            <Input label="Address" path="address" placeholder="Full address" />
+            <Input label="Google Maps Embed URL" path="mapEmbedUrl" placeholder="https://maps.google.com/..." />
           </div>
         )}
 
         {activeTab === 'Payment' && (
           <div className="space-y-3 max-w-sm">
-            <Toggle label="Enable Razorpay" path="payment.razorpay" />
-            <Toggle label="Enable Cash on Delivery" path="payment.cod" />
+            <Toggle label="Enable Razorpay" path="razorpayEnabled" />
+            <Toggle label="Enable Cash on Delivery" path="codEnabled" />
+            <Input label="Razorpay Key ID" path="razorpayKeyId" placeholder="rzp_live_..." />
           </div>
         )}
 
         {activeTab === 'SEO' && (
           <div className="space-y-4 max-w-xl">
-            <Input label="Meta Title" path="seo.metaTitle" placeholder="MB Pure - Pure Flavors, Pure Life" />
+            <Input label="Meta Title" path="metaTitle" placeholder="MB Pure - Pure Flavors, Pure Life" />
             <div>
               <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Meta Description</label>
-              <textarea value={settings.seo?.metaDescription || ''} onChange={e => update('seo.metaDescription', e.target.value)}
+              <textarea value={settings.metaDescription || ''} onChange={e => update('metaDescription', e.target.value)}
                 rows={3} placeholder="Site description for search engines..."
                 className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400 resize-none" />
             </div>
+            <Input label="Google Analytics ID" path="googleAnalyticsId" placeholder="G-XXXXXXXXXX" />
           </div>
         )}
 
@@ -176,27 +331,38 @@ export default function Settings() {
           <div className="space-y-4 max-w-xl">
             <div className="grid grid-cols-2 gap-4">
               {[
-                { label: 'Primary Color', path: 'theme.primaryColor' },
-                { label: 'Accent Color', path: 'theme.accentColor' },
+                { label: 'Primary Color', path: 'primaryColor' },
+                { label: 'Accent Color', path: 'accentColor' },
               ].map(({ label, path }) => (
                 <div key={path}>
                   <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">{label}</label>
                   <div className="flex items-center gap-2">
-                    <input type="color" value={path.split('.').reduce((obj, key) => obj?.[key] ?? '#000', settings)}
+                    <input type="color" value={settings[path] || '#000000'}
                       onChange={e => update(path, e.target.value)}
                       className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer" />
-                    <input value={path.split('.').reduce((obj, key) => obj?.[key] ?? '', settings) || ''}
+                    <input value={settings[path] || ''}
                       onChange={e => update(path, e.target.value)}
                       className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none" />
                   </div>
                 </div>
               ))}
             </div>
+            <div>
+              <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Shipping Cost (₹)</label>
+              <input type="number" value={settings.shippingCost || ''} onChange={e => update('shippingCost', e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+            </div>
+            <div>
+              <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Free Shipping Threshold (₹)</label>
+              <input type="number" value={settings.freeShippingThreshold || ''} onChange={e => update('freeShippingThreshold', e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+            </div>
           </div>
         )}
 
         {activeTab === 'Team' && (
           <div className="space-y-4">
+            <p className="text-xs font-jost text-gray-500 mb-2">Manage the About page management team section.</p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {team.map((member, i) => (
                 <div key={i} className="relative p-4 rounded-xl border border-gray-200">

@@ -3,8 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  TrendingUp, ShoppingBag, Package, Clock,
-  AlertTriangle, ArrowRight, ArrowUp, ArrowDown
+  TrendingUp, ShoppingBag, Package, Clock, ArrowRight
 } from 'lucide-react'
 import { getDashboardStats } from '../../api/admin'
 import { format } from 'date-fns'
@@ -25,32 +24,30 @@ export default function Dashboard() {
     refetchInterval: 30000,
   })
 
-  const stats = data?.stats || {}
+  const overview = data?.overview || {}
   const recentOrders = data?.recentOrders || []
   const topProducts = data?.topProducts || []
-  const lowStockProducts = data?.lowStockProducts || []
-  const revenueData = data?.revenueData || []
 
   const statCards = [
     {
       label: 'Total Revenue',
-      value: stats.totalRevenue ? `₹${stats.totalRevenue.toLocaleString('en-IN')}` : '₹0',
+      value: overview.totalRevenue ? `₹${parseFloat(overview.totalRevenue).toLocaleString('en-IN')}` : '₹0',
       icon: TrendingUp,
-      change: stats.revenueChange || 0,
+      change: null,
       color: '#1a4a2e',
       bg: 'rgba(26, 74, 46, 0.1)',
     },
     {
       label: 'Orders Today',
-      value: stats.ordersToday || 0,
+      value: overview.todayOrders || 0,
       icon: ShoppingBag,
-      change: stats.ordersChange || 0,
+      change: null,
       color: '#3b82f6',
       bg: 'rgba(59, 130, 246, 0.1)',
     },
     {
-      label: 'Total Products',
-      value: stats.totalProducts || 0,
+      label: 'Active Products',
+      value: overview.activeProducts || 0,
       icon: Package,
       change: null,
       color: '#D4AF37',
@@ -58,7 +55,7 @@ export default function Dashboard() {
     },
     {
       label: 'Pending Orders',
-      value: stats.pendingOrders || 0,
+      value: overview.pendingOrders || 0,
       icon: Clock,
       change: null,
       color: '#f59e0b',
@@ -126,25 +123,25 @@ export default function Dashboard() {
                 </thead>
                 <tbody>
                   {recentOrders.map((order) => (
-                    <tr key={order._id} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
+                    <tr key={order.id} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3">
-                        <Link to={`/admin/orders/${order._id}`}
+                        <Link to={`/admin/orders/${order.id}`}
                           className="text-sm font-jost font-semibold" style={{ color: '#D4AF37' }}>
                           #{order.orderNumber}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-sm font-jost text-gray-700">{order.customer?.name}</td>
-                      <td className="px-4 py-3 text-sm font-jost text-gray-500">{order.items?.length}</td>
+                      <td className="px-4 py-3 text-sm font-jost text-gray-700">{order.customerName}</td>
+                      <td className="px-4 py-3 text-sm font-jost text-gray-500">{order.customerPhone}</td>
                       <td className="px-4 py-3 text-sm font-jost font-semibold text-gray-900">
-                        ₹{order.total?.toLocaleString('en-IN')}
+                        ₹{parseFloat(order.totalAmount || 0).toLocaleString('en-IN')}
                       </td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-1 rounded-full text-[11px] font-jost font-semibold capitalize"
                           style={{
-                            background: STATUS_COLORS[order.status] + '20',
-                            color: STATUS_COLORS[order.status],
+                            background: (STATUS_COLORS[order.orderStatus] || '#999') + '20',
+                            color: STATUS_COLORS[order.orderStatus] || '#999',
                           }}>
-                          {order.status}
+                          {order.orderStatus}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-xs font-jost text-gray-500">
@@ -169,39 +166,44 @@ export default function Dashboard() {
             <h2 className="font-bodoni font-semibold text-gray-900 mb-4">Top Products</h2>
             {topProducts.length > 0 ? (
               <div className="space-y-3">
-                {topProducts.map((product, i) => (
-                  <div key={product._id} className="flex items-center gap-3">
-                    <span className="text-xs font-jost font-bold text-gray-400 w-4">{i + 1}</span>
-                    <img src={product.image || `https://picsum.photos/seed/${product._id}/40`}
-                      alt={product.name} className="w-8 h-8 rounded-lg object-cover" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-jost font-semibold text-gray-800 truncate">{product.name}</p>
-                      <p className="text-[11px] font-jost text-gray-500">{product.sold || 0} sold</p>
+                {topProducts.map((product, i) => {
+                  const img = Array.isArray(product.images) ? product.images[0] : null
+                  const imgUrl = img?.url || img || null
+                  return (
+                    <div key={product.id} className="flex items-center gap-3">
+                      <span className="text-xs font-jost font-bold text-gray-400 w-4">{i + 1}</span>
+                      {imgUrl
+                        ? <img src={imgUrl} alt={product.name} className="w-8 h-8 rounded-lg object-cover" />
+                        : <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                            <Package size={14} className="text-gray-400" />
+                          </div>
+                      }
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-jost font-semibold text-gray-800 truncate">{product.name}</p>
+                        <p className="text-[11px] font-jost text-gray-500">{product.totalSold || 0} sold</p>
+                      </div>
+                      <p className="text-xs font-jost font-bold text-gray-900">₹{parseFloat(product.price).toFixed(0)}</p>
                     </div>
-                    <p className="text-xs font-jost font-bold text-gray-900">₹{product.price}</p>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <p className="text-sm font-jost text-gray-500">No data yet</p>
             )}
           </div>
 
-          {/* Low Stock */}
-          {lowStockProducts.length > 0 && (
-            <div className="bg-white rounded-2xl border border-red-100 shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <AlertTriangle size={16} className="text-red-500" />
-                <h2 className="font-bodoni font-semibold text-gray-900">Low Stock</h2>
-              </div>
+          {/* Order Status Summary */}
+          {data?.ordersByStatus && Object.keys(data.ordersByStatus).length > 0 && (
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 className="font-bodoni font-semibold text-gray-900 mb-4">Orders by Status</h2>
               <div className="space-y-2">
-                {lowStockProducts.slice(0, 5).map(product => (
-                  <div key={product._id} className="flex items-center justify-between">
-                    <p className="text-xs font-jost text-gray-700 truncate flex-1">{product.name}</p>
-                    <span className="text-xs font-jost font-bold ml-2"
-                      style={{ color: product.stock <= 2 ? '#ef4444' : '#f59e0b' }}>
-                      {product.stock} left
-                    </span>
+                {Object.entries(data.ordersByStatus).map(([status, count]) => (
+                  <div key={status} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full" style={{ background: STATUS_COLORS[status] || '#999' }} />
+                      <p className="text-xs font-jost text-gray-700 capitalize">{status}</p>
+                    </div>
+                    <span className="text-xs font-jost font-bold text-gray-900">{count}</span>
                   </div>
                 ))}
               </div>

@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useThemeStore } from './store/themeStore'
+import { useFontLoader } from './hooks/useFontLoader'
 import LoadingSpinner from './components/common/LoadingSpinner'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
@@ -67,6 +68,7 @@ function ScrollToTop() {
 
 export default function App() {
   const { theme } = useThemeStore()
+  useFontLoader()
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)

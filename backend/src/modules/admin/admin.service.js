@@ -272,8 +272,36 @@ const bulkUpdateSettings = async (settings) => {
   return results;
 };
 
+const getRevenueChart = async (period = '7d') => {
+  const days = period === '90d' ? 90 : period === '30d' ? 30 : 7;
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const orders = await Order.findAll({
+    where: {
+      createdAt: { [Op.gte]: startDate },
+      paymentStatus: 'paid',
+    },
+    attributes: [
+      [fn('DATE', col('createdAt')), 'date'],
+      [fn('SUM', col('totalAmount')), 'revenue'],
+      [fn('COUNT', col('id')), 'orders'],
+    ],
+    group: [fn('DATE', col('createdAt'))],
+    order: [[fn('DATE', col('createdAt')), 'ASC']],
+    raw: true,
+  });
+
+  return orders.map((o) => ({
+    date: o.date,
+    revenue: parseFloat(o.revenue || 0),
+    orders: parseInt(o.orders || 0),
+  }));
+};
+
 module.exports = {
   getDashboardStats,
+  getRevenueChart,
   getAdminOrders,
   getAdminProducts,
   getCustomers,

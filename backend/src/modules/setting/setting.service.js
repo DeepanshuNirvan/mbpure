@@ -77,21 +77,18 @@ const getSettings = async ({ group } = {}) => {
 };
 
 const getPublicSettings = async () => {
-  // Public-safe settings (exclude sensitive ones)
-  const excludeKeys = ['razorpayKeyId', 'googleAnalyticsId'];
-  const settings = await Setting.findAll({
-    where: { group: ['general', 'theme', 'contact', 'social', 'seo', 'payment'] },
-    order: [['key', 'ASC']]
-  });
+  // Fetch all settings, exclude only private/sensitive keys
+  const privateKeys = ['razorpayKeyId', 'googleAnalyticsId'];
+  const settings = await Setting.findAll({ order: [['key', 'ASC']] });
 
   const result = {};
   settings.forEach((s) => {
-    if (!excludeKeys.includes(s.key)) {
+    if (!privateKeys.includes(s.key)) {
       result[s.key] = parseSettingValue(s);
     }
   });
 
-  // Include razorpay public key
+  // Include razorpay public key ID (safe to expose)
   const razorpayKey = settings.find((s) => s.key === 'razorpayKeyId');
   if (razorpayKey && razorpayKey.value) {
     result.razorpayKeyId = razorpayKey.value;

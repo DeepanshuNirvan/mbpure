@@ -1,238 +1,296 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Heart, ShoppingCart, Star, Eye, Zap } from 'lucide-react'
+import { Heart, ShoppingCart, Eye, Star, Zap } from 'lucide-react'
 import { useCart } from '../../hooks/useCart'
 import { useWishlistStore } from '../../store/wishlistStore'
+import toast from 'react-hot-toast'
 
-const formatPrice = (price) => `₹${price?.toLocaleString('en-IN')}`
+const BADGE_COLORS = {
+  gold:   { bg: '#D4AF37', color: '#1a1a1a' },
+  red:    { bg: '#e63946', color: '#fff' },
+  green:  { bg: '#2d6a4f', color: '#fff' },
+  blue:   { bg: '#1d3557', color: '#fff' },
+  purple: { bg: '#6a0572', color: '#fff' },
+  orange: { bg: '#e07a5f', color: '#fff' },
+}
 
-export default function ProductCard({ product, index = 0 }) {
-  const [isHovered, setIsHovered] = useState(false)
+function Badge({ label, colorKey = 'gold' }) {
+  const c = BADGE_COLORS[colorKey] || BADGE_COLORS.gold
+  return (
+    <span
+      className="badge"
+      style={{ background: c.bg, color: c.color, boxShadow: `0 2px 8px ${c.bg}66` }}
+    >
+      {label}
+    </span>
+  )
+}
+
+export default function ProductCard({ product, delay = 0 }) {
+  const [imgLoaded, setImgLoaded] = useState(false)
   const [addingToCart, setAddingToCart] = useState(false)
-  const { addItem, isInCart } = useCart()
-  const { toggleItem, isInWishlist } = useWishlistStore()
+  const { addItem } = useCart()
+  const { items: wishlist, addItem: addWish, removeItem: removeWish } = useWishlistStore()
+  const inWishlist = wishlist?.some(w => w.productId === product?.id)
 
   if (!product) return null
 
   const {
-    _id, name, slug, price, comparePrice, images, image,
-    category, stock, isBestSeller, isNew, isFeatured,
-    unit, rating, reviewCount
+    id, name, slug, price, comparePrice,
+    images = [], isFeatured, isBestSeller, isNew,
+    customBadge, badgeColor = 'gold',
+    stock = 0, shortDescription,
   } = product
 
-  const imgUrl = images?.[0]?.url || image || `https://picsum.photos/seed/${_id || slug}/400/400`
-  const discount = comparePrice && comparePrice > price
+  const mainImage = images[0]?.url || images[0] || null
+  const discount  = comparePrice && comparePrice > price
     ? Math.round(((comparePrice - price) / comparePrice) * 100)
     : 0
-  const inCart = isInCart(_id)
-  const inWishlist = isInWishlist(_id)
-  const isLowStock = stock !== undefined && stock > 0 && stock <= 5
-  const isOutOfStock = stock !== undefined && stock === 0
 
   const handleAddToCart = async (e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (isOutOfStock || addingToCart) return
+    if (stock <= 0) return toast.error('Out of stock')
     setAddingToCart(true)
-    addItem(product)
-    await new Promise(r => setTimeout(r, 600))
-    setAddingToCart(false)
+    addItem({ id, name, price, image: mainImage, slug, stock })
+    toast.success(`${name} added to cart!`, { icon: '🛒' })
+    setTimeout(() => setAddingToCart(false), 800)
   }
 
   const handleWishlist = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    toggleItem(product)
+    if (inWishlist) {
+      removeWish(id)
+      toast.success('Removed from wishlist')
+    } else {
+      addWish({ productId: id, name, price, image: mainImage, slug })
+      toast.success('Added to wishlist!', { icon: '❤️' })
+    }
   }
+
+  // Determine primary badge (custom overrides system badges)
+  const primaryBadge = customBadge
+    ? { label: customBadge, color: badgeColor }
+    : isBestSeller
+      ? { label: 'Best Seller', color: 'gold' }
+      : null
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      className="relative group"
+      initial={{ opacity: 0, y: 30, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      className="group"
+      style={{ height: '100%' }}
     >
-      <Link to={`/products/${slug}`} className="block">
+      <Link to={`/products/${slug}`} className="block h-full">
         <motion.div
-          whileHover={{ y: -4 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className="rounded-2xl overflow-hidden h-full"
+          className="relative rounded-2xl overflow-hidden flex flex-col h-full"
           style={{
             background: 'var(--color-bg-card)',
             border: '1px solid var(--color-border-light)',
-            boxShadow: isHovered
-              ? '0 16px 48px var(--color-shadow-md)'
-              : '0 4px 24px var(--color-shadow)',
-            transition: 'box-shadow 0.3s ease',
+            boxShadow: '0 4px 20px var(--color-shadow)',
+            cursor: 'pointer',
+            transformStyle: 'preserve-3d',
+            willChange: 'transform',
           }}
+          whileHover={{
+            y: -10,
+            scale: 1.02,
+            rotateX: 1.5,
+            boxShadow: '0 28px 60px var(--color-shadow-md), 0 0 0 1.5px rgba(212,175,55,0.4)',
+          }}
+          whileTap={{ scale: 0.98, y: -4 }}
+          transition={{ type: 'spring', stiffness: 350, damping: 22 }}
         >
-          {/* Image Container */}
-          <div className="relative overflow-hidden aspect-square">
-            <motion.img
-              src={imgUrl}
-              alt={name}
-              loading="lazy"
-              className="w-full h-full object-cover"
-              animate={{ scale: isHovered ? 1.08 : 1 }}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            />
+          {/* ── Image ── */}
+          <div className="relative overflow-hidden" style={{ paddingTop: '100%', flexShrink: 0 }}>
+            <div className="absolute inset-0">
+              {/* Skeleton */}
+              {!imgLoaded && (
+                <div className="absolute inset-0 shimmer" />
+              )}
 
-            {/* Overlay on hover */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: isHovered ? 1 : 0 }}
-              className="absolute inset-0"
-              style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 60%)' }}
-            />
+              {mainImage ? (
+                <motion.img
+                  src={mainImage}
+                  alt={name}
+                  loading="lazy"
+                  onLoad={() => setImgLoaded(true)}
+                  className="w-full h-full object-cover"
+                  style={{ opacity: imgLoaded ? 1 : 0 }}
+                  whileHover={{ scale: 1.08 }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{ background: 'linear-gradient(135deg, var(--color-bg-alt), var(--color-bg-card))' }}
+                >
+                  <span style={{ fontSize: '3rem' }}>🌿</span>
+                </div>
+              )}
 
-            {/* Badges */}
-            <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-              {isNew && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-jost font-semibold text-white"
-                  style={{ background: 'var(--color-badge-new)' }}>
-                  New
-                </span>
-              )}
-              {isBestSeller && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-jost font-semibold"
-                  style={{ background: 'var(--color-badge-best)', color: '#1a1a1a' }}>
-                  Bestseller
-                </span>
-              )}
-              {discount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-jost font-semibold text-white"
-                  style={{ background: 'var(--color-badge-sale)' }}>
-                  -{discount}%
-                </span>
-              )}
-              {isOutOfStock && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-jost font-semibold text-white"
-                  style={{ background: '#9a9a9a' }}>
-                  Out of Stock
-                </span>
-              )}
+              {/* Overlay gradient */}
+              <div
+                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 60%)' }}
+              />
             </div>
 
-            {/* Wishlist button */}
+            {/* Badges top-left */}
+            <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+              {primaryBadge && <Badge label={primaryBadge.label} colorKey={primaryBadge.color} />}
+              {isNew && <Badge label="New" colorKey="green" />}
+              {discount > 0 && <Badge label={`-${discount}%`} colorKey="red" />}
+            </div>
+
+            {/* Wishlist top-right */}
             <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: isHovered || inWishlist ? 1 : 0, scale: isHovered || inWishlist ? 1 : 0.8 }}
               onClick={handleWishlist}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center"
               style={{
-                background: 'rgba(255,255,255,0.9)',
+                background: inWishlist ? 'rgba(230, 57, 70, 0.9)' : 'rgba(0,0,0,0.45)',
                 backdropFilter: 'blur(8px)',
+                border: inWishlist ? '1px solid rgba(230,57,70,0.5)' : '1px solid rgba(255,255,255,0.15)',
+                opacity: 0,
               }}
+              whileInView={{ opacity: 1 }}
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label="Add to wishlist"
             >
               <Heart
-                size={14}
-                fill={inWishlist ? 'var(--color-accent)' : 'none'}
-                style={{ color: inWishlist ? 'var(--color-accent)' : '#666' }}
+                size={16}
+                fill={inWishlist ? '#fff' : 'none'}
+                style={{ color: inWishlist ? '#fff' : 'rgba(255,255,255,0.85)' }}
               />
             </motion.button>
 
-            {/* Quick Add to Cart - slides up on hover */}
-            <AnimatePresence>
-              {isHovered && !isOutOfStock && (
-                <motion.button
-                  initial={{ y: 60, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 60, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-                  onClick={handleAddToCart}
-                  className="absolute bottom-3 left-3 right-3 py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm font-jost font-semibold text-white"
-                  style={{
-                    background: 'linear-gradient(135deg, var(--color-accent), var(--color-accent-light))',
-                    boxShadow: '0 4px 16px rgba(212, 175, 55, 0.4)',
-                  }}
-                >
+            {/* Quick Add — slides up on hover, always visible on mobile */}
+            <div
+              className="quick-action absolute bottom-0 left-0 right-0 flex gap-2 p-3"
+              style={{ zIndex: 10 }}
+            >
+              <motion.button
+                onClick={handleAddToCart}
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 font-semibold text-sm"
+                style={{
+                  background: addingToCart
+                    ? 'rgba(45, 180, 100, 0.9)'
+                    : 'linear-gradient(135deg, #D4AF37, #FFD700)',
+                  color: '#1a1a1a',
+                  fontFamily: 'var(--font-body)',
+                  minHeight: '44px',
+                  transition: 'background 0.3s',
+                }}
+                whileTap={{ scale: 0.96 }}
+                disabled={stock <= 0}
+                aria-label="Add to cart"
+              >
+                <AnimatePresence mode="wait">
                   {addingToCart ? (
-                    <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  ) : inCart ? (
-                    <>
-                      <Zap size={14} />
-                      In Cart
-                    </>
+                    <motion.span key="added" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                      ✓
+                    </motion.span>
                   ) : (
-                    <>
-                      <ShoppingCart size={14} />
-                      Add to Cart
-                    </>
+                    <motion.span key="add" className="flex items-center gap-1.5" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <ShoppingCart size={15} />
+                      {stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
+                    </motion.span>
                   )}
-                </motion.button>
-              )}
-            </AnimatePresence>
+                </AnimatePresence>
+              </motion.button>
 
-            {/* Low stock indicator */}
-            {isLowStock && !isOutOfStock && (
-              <div className="absolute bottom-0 left-0 right-0 h-1"
-                style={{ background: 'linear-gradient(90deg, #e05c4b, #ff8a70)' }} />
-            )}
+              <Link
+                to={`/products/${slug}`}
+                onClick={e => e.stopPropagation()}
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.15)' }}
+                aria-label="View product"
+              >
+                <Eye size={15} style={{ color: 'rgba(255,255,255,0.85)' }} />
+              </Link>
+            </div>
           </div>
 
-          {/* Product Info */}
-          <div className="p-3.5">
-            {/* Category */}
-            {category && (
-              <p className="text-[11px] font-jost uppercase tracking-wide mb-1"
-                style={{ color: 'var(--color-accent)' }}>
-                {category?.name || category}
-              </p>
+          {/* ── Info ── */}
+          <div className="flex flex-col flex-1 p-4">
+            {/* Category-like tag */}
+            {product.category?.name && (
+              <span
+                className="text-xs font-medium mb-1.5"
+                style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-body)', letterSpacing: '0.04em' }}
+              >
+                {product.category.name}
+              </span>
             )}
 
             {/* Name */}
-            <h3 className="font-jost font-semibold text-sm leading-snug mb-2 line-clamp-2"
-              style={{ color: 'var(--color-text)' }}>
+            <h3
+              className="font-semibold mb-2 line-clamp-2 group-hover:text-[var(--color-primary)] transition-colors"
+              style={{
+                fontFamily: 'var(--font-heading)',
+                fontSize: '1rem',
+                lineHeight: 1.3,
+                color: 'var(--color-text)',
+              }}
+            >
               {name}
             </h3>
 
-            {/* Rating */}
-            {rating > 0 && (
-              <div className="flex items-center gap-1.5 mb-2">
-                <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map(i => (
-                    <Star key={i} size={10}
-                      fill={i <= Math.round(rating) ? 'var(--color-accent)' : 'none'}
-                      style={{ color: 'var(--color-accent)' }} />
-                  ))}
-                </div>
-                {reviewCount > 0 && (
-                  <span className="text-[10px] font-jost" style={{ color: 'var(--color-text-muted)' }}>
-                    ({reviewCount})
-                  </span>
-                )}
-              </div>
+            {/* Short desc */}
+            {shortDescription && (
+              <p
+                className="text-xs line-clamp-2 mb-3 flex-1"
+                style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-body)', lineHeight: 1.6 }}
+              >
+                {shortDescription}
+              </p>
             )}
 
-            {/* Price */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-bodoni font-bold text-base" style={{ color: 'var(--color-primary)' }}>
-                  {formatPrice(price)}
+            {/* Price row */}
+            <div className="flex items-center justify-between mt-auto pt-3" style={{ borderTop: '1px solid var(--color-border-light)' }}>
+              <div className="flex items-baseline gap-2">
+                <span
+                  className="font-bold"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '1.15rem',
+                    color: 'var(--color-primary)',
+                  }}
+                >
+                  ₹{Number(price).toLocaleString('en-IN')}
                 </span>
-                {comparePrice > price && (
-                  <span className="text-xs font-jost line-through"
-                    style={{ color: 'var(--color-text-light)' }}>
-                    {formatPrice(comparePrice)}
+                {comparePrice && comparePrice > price && (
+                  <span
+                    className="text-sm line-through"
+                    style={{ color: 'var(--color-text-light)', fontFamily: 'var(--font-body)' }}
+                  >
+                    ₹{Number(comparePrice).toLocaleString('en-IN')}
                   </span>
                 )}
               </div>
-              {unit && (
-                <span className="text-[11px] font-jost" style={{ color: 'var(--color-text-muted)' }}>
-                  / {unit}
+
+              {/* Stock indicator */}
+              {stock > 0 && stock <= 10 && (
+                <span
+                  className="flex items-center gap-1 text-xs"
+                  style={{ color: '#e07a5f', fontFamily: 'var(--font-body)' }}
+                >
+                  <Zap size={11} />
+                  {stock <= 5 ? 'Only few left' : 'Low stock'}
+                </span>
+              )}
+              {stock === 0 && (
+                <span className="text-xs font-medium" style={{ color: 'var(--color-text-light)', fontFamily: 'var(--font-body)' }}>
+                  Out of stock
                 </span>
               )}
             </div>
-
-            {/* Low stock warning */}
-            {isLowStock && (
-              <p className="text-[10px] font-jost mt-1.5 font-medium" style={{ color: '#e05c4b' }}>
-                Only {stock} left!
-              </p>
-            )}
           </div>
         </motion.div>
       </Link>

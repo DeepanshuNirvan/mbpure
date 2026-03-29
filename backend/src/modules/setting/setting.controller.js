@@ -44,11 +44,24 @@ const updateSetting = async (req, res, next) => {
 
 const bulkUpdateSettings = async (req, res, next) => {
   try {
-    if (!req.body || typeof req.body !== 'object' || Object.keys(req.body).length === 0) {
+    // Support both JSON body and multipart/form-data (with optional logo upload)
+    let settingsObj = req.body;
+
+    if (typeof req.body.settings === 'string') {
+      try { settingsObj = JSON.parse(req.body.settings); } catch { /* ignore */ }
+    }
+
+    // If a logo file was uploaded, store its path and inject into settings
+    if (req.file) {
+      const subfolder = req.uploadSubfolder || 'logos';
+      settingsObj.logo = `/uploads/${subfolder}/${req.file.filename}`;
+    }
+
+    if (!settingsObj || typeof settingsObj !== 'object' || Object.keys(settingsObj).length === 0) {
       return errorResponse(res, 'Settings object is required', 400);
     }
 
-    const results = await settingService.bulkUpdateSettings(req.body);
+    const results = await settingService.bulkUpdateSettings(settingsObj);
     return successResponse(res, { updated: results }, 'Settings updated successfully');
   } catch (err) {
     next(err);

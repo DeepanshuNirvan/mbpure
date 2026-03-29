@@ -300,6 +300,45 @@ export default function ProductForm() {
               </div>
             </div>
 
+            {/* Custom Badge */}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 className="font-jost font-semibold text-gray-900 mb-3">Custom Badge</h2>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Badge Text</label>
+                  <input {...register('customBadge')} placeholder="e.g. Hot Offer, Today's Pick"
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+                  <p className="text-[11px] font-jost text-gray-400 mt-1">Overrides Best Seller badge when set</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-jost font-medium text-gray-600 mb-2">Badge Color</label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { key: 'gold', bg: '#D4AF37', label: 'Gold' },
+                      { key: 'red', bg: '#e63946', label: 'Red' },
+                      { key: 'green', bg: '#2d6a4f', label: 'Green' },
+                      { key: 'blue', bg: '#1d3557', label: 'Blue' },
+                      { key: 'purple', bg: '#6a0572', label: 'Purple' },
+                      { key: 'orange', bg: '#e07a5f', label: 'Orange' },
+                    ].map(color => {
+                      const selected = watch('badgeColor') === color.key
+                      return (
+                        <button key={color.key} type="button"
+                          onClick={() => setValue('badgeColor', color.key)}
+                          title={color.label}
+                          className="w-7 h-7 rounded-full border-2 transition-all"
+                          style={{
+                            background: color.bg,
+                            borderColor: selected ? '#1a1a1a' : 'transparent',
+                            transform: selected ? 'scale(1.2)' : 'scale(1)',
+                          }} />
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Submit */}
             <button type="submit" disabled={mutation.isLoading}
               className="w-full py-3.5 rounded-xl font-jost font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50"

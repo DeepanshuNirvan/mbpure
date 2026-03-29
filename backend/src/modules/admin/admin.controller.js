@@ -57,4 +57,13 @@ const bulkUpdateSettings = async (req, res, next) => {
   }
 };
 
-module.exports = { getDashboard, getOrders, getProducts, getCustomers, bulkUpdateSettings };
+const getRevenueChart = async (req, res, next) => {
+  try {
+    const data = await adminService.getRevenueChart(req.query.period || '7d');
+    return successResponse(res, data, 'Revenue chart data');
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getDashboard, getRevenueChart, getOrders, getProducts, getCustomers, bulkUpdateSettings };

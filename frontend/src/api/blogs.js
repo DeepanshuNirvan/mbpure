@@ -1,11 +1,11 @@
 import api from './axios'
 
 export const getBlogs = async (params = {}) => {
-  const { data } = await api.get('/api/blogs', { params })
-  return data
+  const { data } = await api.get('/blogs', { params })
+  return data.data
 }
 
 export const getBlog = async (slug) => {
-  const { data } = await api.get(`/api/blogs/${slug}`)
-  return data
+  const { data } = await api.get(`/blogs/${slug}`)
+  return data.data
 }
