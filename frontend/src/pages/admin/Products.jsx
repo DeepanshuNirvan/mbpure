@@ -5,7 +5,7 @@ import { Plus, Search, Edit2, Trash2, Eye, ToggleLeft, ToggleRight, Package } fr
 import { adminGetProducts, adminDeleteProduct, adminToggleProductField } from '../../api/admin'
 import toast from 'react-hot-toast'
 
-const formatPrice = (p) => `₹${p?.toLocaleString('en-IN')}`
+const formatPrice = (p) => `₹${parseFloat(p || 0).toLocaleString('en-IN')}`
 
 export default function AdminProducts() {
   const [search, setSearch] = useState('')
@@ -32,8 +32,10 @@ export default function AdminProducts() {
     onError: () => toast.error('Failed to update'),
   })
 
-  const products = data?.products || []
-  const totalPages = data?.totalPages || 1
+  // paginatedResponse shape: { success, message, data: [...], pagination: { total, page, limit, totalPages } }
+  const products = data?.data || []
+  const pagination = data?.pagination || {}
+  const totalPages = pagination.totalPages || 1
 
   const handleDelete = (id, name) => {
     if (window.confirm(`Delete "${name}"? This cannot be undone.`)) {
@@ -50,7 +52,7 @@ export default function AdminProducts() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="font-bodoni font-semibold text-2xl text-gray-900">Products</h1>
-          <p className="text-sm font-jost text-gray-500">{data?.total || 0} total products</p>
+          <p className="text-sm font-jost text-gray-500">{pagination.total || 0} total products</p>
         </div>
         <Link to="/admin/products/new"
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-jost font-semibold text-white"
@@ -97,64 +99,68 @@ export default function AdminProducts() {
                 </tr>
               </thead>
               <tbody>
-                {products.map(product => (
-                  <tr key={product._id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={product.images?.[0]?.url || `https://picsum.photos/seed/${product._id}/60`}
-                          alt={product.name}
-                          className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                        />
-                        <div>
-                          <p className="text-sm font-jost font-semibold text-gray-900 max-w-[200px] truncate">{product.name}</p>
-                          <p className="text-[11px] font-jost text-gray-400">{product.slug}</p>
+                {products.map(product => {
+                  const imgSrc = product.images?.[0]?.url || product.images?.[0] || null
+                  return (
+                    <tr key={product.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {imgSrc
+                            ? <img src={imgSrc} alt={product.name} className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
+                            : <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                <Package size={16} className="text-gray-400" />
+                              </div>
+                          }
+                          <div>
+                            <p className="text-sm font-jost font-semibold text-gray-900 max-w-[200px] truncate">{product.name}</p>
+                            <p className="text-[11px] font-jost text-gray-400">{product.slug}</p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-sm font-jost font-bold text-gray-900">{formatPrice(product.price)}</p>
-                      {product.comparePrice > product.price && (
-                        <p className="text-[11px] font-jost line-through text-gray-400">{formatPrice(product.comparePrice)}</p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm font-jost font-semibold"
-                        style={{ color: product.stock === 0 ? '#ef4444' : product.stock <= 5 ? '#f59e0b' : '#22c55e' }}>
-                        {product.stock}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm font-jost text-gray-600">
-                      {product.category?.name || '-'}
-                    </td>
-                    {['isFeatured', 'isBestSeller', 'isActive'].map(field => (
-                      <td key={field} className="px-4 py-3">
-                        <button onClick={() => handleToggle(product._id, field, product[field])}>
-                          {product[field]
-                            ? <ToggleRight size={22} style={{ color: '#22c55e' }} />
-                            : <ToggleLeft size={22} className="text-gray-300" />}
-                        </button>
                       </td>
-                    ))}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <Link to={`/products/${product.slug}`} target="_blank"
-                          className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors" title="View">
-                          <Eye size={14} className="text-gray-500" />
-                        </Link>
-                        <Link to={`/admin/products/edit/${product._id}`}
-                          className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors" title="Edit">
-                          <Edit2 size={14} className="text-blue-500" />
-                        </Link>
-                        <button
-                          onClick={() => handleDelete(product._id, product.name)}
-                          className="p-1.5 rounded-lg hover:bg-red-50 transition-colors" title="Delete">
-                          <Trash2 size={14} className="text-red-500" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      <td className="px-4 py-3">
+                        <p className="text-sm font-jost font-bold text-gray-900">{formatPrice(product.price)}</p>
+                        {product.comparePrice > product.price && (
+                          <p className="text-[11px] font-jost line-through text-gray-400">{formatPrice(product.comparePrice)}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-sm font-jost font-semibold"
+                          style={{ color: product.stock === 0 ? '#ef4444' : product.stock <= 5 ? '#f59e0b' : '#22c55e' }}>
+                          {product.stock}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm font-jost text-gray-600">
+                        {product.category?.name || '-'}
+                      </td>
+                      {['isFeatured', 'isBestSeller', 'isActive'].map(field => (
+                        <td key={field} className="px-4 py-3">
+                          <button onClick={() => handleToggle(product.id, field, product[field])}>
+                            {product[field]
+                              ? <ToggleRight size={22} style={{ color: '#22c55e' }} />
+                              : <ToggleLeft size={22} className="text-gray-300" />}
+                          </button>
+                        </td>
+                      ))}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <Link to={`/products/${product.slug}`} target="_blank"
+                            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors" title="View">
+                            <Eye size={14} className="text-gray-500" />
+                          </Link>
+                          <Link to={`/admin/products/edit/${product.id}`}
+                            className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors" title="Edit">
+                            <Edit2 size={14} className="text-blue-500" />
+                          </Link>
+                          <button
+                            onClick={() => handleDelete(product.id, product.name)}
+                            className="p-1.5 rounded-lg hover:bg-red-50 transition-colors" title="Delete">
+                            <Trash2 size={14} className="text-red-500" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           )}

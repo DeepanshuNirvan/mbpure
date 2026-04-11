@@ -60,7 +60,7 @@ export default function AdminCategories() {
     if (imageFile) formData.append('image', imageFile)
 
     if (editingCategory) {
-      updateMutation.mutate({ id: editingCategory._id, data: formData })
+      updateMutation.mutate({ id: editingCategory.id, data: formData })
     } else {
       createMutation.mutate(formData)
     }
@@ -122,7 +122,7 @@ export default function AdminCategories() {
               </div>
             </div>
             <div className="flex items-end">
-              <button type="submit" disabled={createMutation.isLoading || updateMutation.isLoading}
+              <button type="submit" disabled={createMutation.isPending || updateMutation.isPending}
                 className="px-6 py-2.5 rounded-xl font-jost font-semibold text-sm text-white disabled:opacity-50"
                 style={{ background: '#D4AF37' }}>
                 {editingCategory ? 'Update' : 'Create'}
@@ -140,7 +140,7 @@ export default function AdminCategories() {
           ))
           : categories.map((cat, i) => (
             <motion.div
-              key={cat._id}
+              key={cat.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
@@ -164,7 +164,7 @@ export default function AdminCategories() {
                   <Edit2 size={14} className="text-blue-500" />
                 </button>
                 <button onClick={() => {
-                  if (window.confirm(`Delete "${cat.name}"?`)) deleteMutation.mutate(cat._id)
+                  if (window.confirm(`Delete "${cat.name}"?`)) deleteMutation.mutate(cat.id)
                 }} className="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
                   <Trash2 size={14} className="text-red-500" />
                 </button>

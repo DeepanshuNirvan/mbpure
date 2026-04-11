@@ -15,8 +15,8 @@ router.post('/:id/reviews', productController.addReview);
 // Admin routes
 router.get('/by-id/:id', authenticate, requireAdmin, productController.getProductById);
 router.patch('/:id/toggle', authenticate, requireAdmin, productController.toggleField);
-router.post('/', authenticate, requireAdmin, productController.createProduct);
-router.put('/:id', authenticate, requireAdmin, productController.updateProduct);
+router.post('/', authenticate, requireAdmin, uploadMultiple('images', 8), productController.createProduct);
+router.put('/:id', authenticate, requireAdmin, uploadMultiple('images', 8), productController.updateProduct);
 router.delete('/:id', authenticate, requireAdmin, productController.deleteProduct);
 router.post('/:id/images', authenticate, requireAdmin, uploadMultiple('images', 5), productController.uploadProductImages);
 router.delete('/:id/images/:imageIndex', authenticate, requireAdmin, productController.removeProductImage);

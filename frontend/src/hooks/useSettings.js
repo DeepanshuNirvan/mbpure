@@ -28,12 +28,17 @@ export const useSettings = () => {
   const { data, isLoading, error } = useQuery({
     queryKey: ['settings', 'public'],
     queryFn: getPublicSettings,
-    staleTime: 1000 * 60 * 30, // 30 minutes
+    staleTime: 1000 * 60 * 5, // 5 minutes
     retry: false,
   })
 
+  // getPublicSettings returns a flat { key: value } object directly
+  const settings = data && typeof data === 'object' && !data.settings
+    ? data
+    : data?.settings || defaultSettings
+
   return {
-    settings: data?.settings || defaultSettings,
+    settings: { ...defaultSettings, ...settings },
     isLoading,
     error,
   }

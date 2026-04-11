@@ -48,7 +48,7 @@ export default function BlogForm() {
       }
     })
     formData.append('tags', JSON.stringify(tags))
-    if (featuredImage) formData.append('featuredImage', featuredImage)
+    if (featuredImage) formData.append('featuredImageFile', featuredImage)
     mutation.mutate(formData)
   }
 
@@ -185,10 +185,10 @@ export default function BlogForm() {
             </div>
 
             {/* Submit */}
-            <button type="submit" disabled={mutation.isLoading}
+            <button type="submit" disabled={mutation.isPending}
               className="w-full py-3.5 rounded-xl font-jost font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50"
               style={{ background: 'linear-gradient(135deg, #D4AF37, #FFD700)' }}>
-              {mutation.isLoading ? (
+              {mutation.isPending ? (
                 <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               ) : isEdit ? 'Update Post' : 'Publish Post'}
             </button>

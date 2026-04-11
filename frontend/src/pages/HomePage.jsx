@@ -1,16 +1,22 @@
-import React from 'react'
+import React, { lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
 import SEOHead from '../components/common/SEOHead'
 import HeroSection from '../components/home/HeroSection'
 import CategoryGrid from '../components/home/CategoryGrid'
 import FeaturedProducts from '../components/home/FeaturedProducts'
-import AboutTeaser from '../components/home/AboutTeaser'
-import TestimonialsSection from '../components/home/TestimonialsSection'
-import BlogPreview from '../components/home/BlogPreview'
-import Newsletter from '../components/home/Newsletter'
 import MarqueeText from '../components/animations/MarqueeText'
 import ScrollReveal from '../components/animations/ScrollReveal'
 import { Leaf, Shield, Award, Truck } from 'lucide-react'
+
+// Lazy-load below-the-fold sections
+const AboutTeaser       = lazy(() => import('../components/home/AboutTeaser'))
+const TestimonialsSection = lazy(() => import('../components/home/TestimonialsSection'))
+const BlogPreview       = lazy(() => import('../components/home/BlogPreview'))
+const Newsletter        = lazy(() => import('../components/home/Newsletter'))
+
+function SectionFallback() {
+  return <div className="section-padding" style={{ background: 'var(--color-bg)' }} />
+}
 
 const marqueeItems = [
   'Premium Spices', 'Whole Spices', 'Dry Fruits', 'FMCG Goods',
@@ -131,16 +137,24 @@ export default function HomePage() {
       </section>
 
       {/* About Teaser */}
-      <AboutTeaser />
+      <Suspense fallback={<SectionFallback />}>
+        <AboutTeaser />
+      </Suspense>
 
       {/* Testimonials */}
-      <TestimonialsSection />
+      <Suspense fallback={<SectionFallback />}>
+        <TestimonialsSection />
+      </Suspense>
 
       {/* Blog Preview */}
-      <BlogPreview />
+      <Suspense fallback={<SectionFallback />}>
+        <BlogPreview />
+      </Suspense>
 
       {/* Newsletter */}
-      <Newsletter />
+      <Suspense fallback={<SectionFallback />}>
+        <Newsletter />
+      </Suspense>
     </>
   )
 }

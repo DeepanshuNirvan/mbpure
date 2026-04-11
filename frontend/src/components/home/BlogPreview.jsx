@@ -5,6 +5,7 @@ import { getBlogs } from '../../api/blogs'
 import { ArrowRight, Calendar, Clock } from 'lucide-react'
 import { format } from 'date-fns'
 import ScrollReveal from '../animations/ScrollReveal'
+import { useSettings } from '../../hooks/useSettings'
 
 const fallbackBlogs = [
   {
@@ -33,6 +34,11 @@ export default function BlogPreview() {
     queryFn: () => getBlogs({ limit: 3, published: true }),
     staleTime: 1000 * 60 * 10,
   })
+  const { settings } = useSettings()
+  const rawTitle = settings?.homepageSectionTitle3 || 'Latest from the Blog'
+  const titleParts = rawTitle.split(' ')
+  const titlePrefix = titleParts.slice(0, -1).join(' ')
+  const titleLast   = titleParts[titleParts.length - 1]
 
   const blogs = data?.blogs || data || fallbackBlogs
 
@@ -45,7 +51,8 @@ export default function BlogPreview() {
               Insights & Recipes
             </p>
             <h2 className="font-bodoni text-3xl sm:text-4xl font-semibold" style={{ color: 'var(--color-text)' }}>
-              From Our <span className="text-gradient-gold">Blog</span>
+              {titlePrefix && <>{titlePrefix}{' '}</>}
+              <span className="text-gradient-gold">{titleLast}</span>
             </h2>
             <div className="section-divider mt-4 ml-0" style={{ margin: '16px 0 0' }} />
           </ScrollReveal>

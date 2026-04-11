@@ -135,7 +135,7 @@ export default function ProductFilter({ filters, onChange, onReset, filterCount 
             </button>
             {categories.map(cat => (
               <button
-                key={cat._id}
+                key={cat.id}
                 onClick={() => onChange({ ...filters, category: cat.slug })}
                 className="flex items-center gap-2 w-full py-1.5 text-sm font-jost text-left"
                 style={{ color: filters.category === cat.slug ? 'var(--color-accent)' : 'var(--color-text-muted)' }}

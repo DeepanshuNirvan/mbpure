@@ -1,9 +1,9 @@
-import React from 'react'
+import React, { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 
-export default function CategoryCard({ category, index = 0 }) {
+function CategoryCard({ category, index = 0 }) {
   if (!category) return null
   const { name, slug, image, productCount, description } = category
   const imgUrl = image || `https://picsum.photos/seed/${slug}/400/300`
@@ -11,7 +11,8 @@ export default function CategoryCard({ category, index = 0 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.4, delay: index * 0.08 }}
     >
       <Link to={`/products?category=${slug}`} className="block group">
@@ -61,3 +62,5 @@ export default function CategoryCard({ category, index = 0 }) {
     </motion.div>
   )
 }
+
+export default memo(CategoryCard)

@@ -23,7 +23,7 @@ export default function CartItem({ item }) {
       <Link to={`/products/${item.slug}`} className="flex-shrink-0">
         <div className="w-20 h-20 rounded-xl overflow-hidden">
           <img
-            src={item.image || `https://picsum.photos/seed/${item._id}/200/200`}
+            src={item.image || `https://picsum.photos/seed/${item.id}/200/200`}
             alt={item.name}
             className="w-full h-full object-cover"
           />
@@ -48,7 +48,7 @@ export default function CartItem({ item }) {
           {/* Quantity */}
           <div className="flex items-center gap-2">
             <button
-              onClick={() => updateQuantity(item._id, item.quantity - 1)}
+              onClick={() => updateQuantity(item.id, item.quantity - 1)}
               className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:scale-110"
               style={{ background: 'var(--color-bg-alt)', border: '1px solid var(--color-border)' }}
             >
@@ -59,7 +59,7 @@ export default function CartItem({ item }) {
               {item.quantity}
             </span>
             <button
-              onClick={() => updateQuantity(item._id, item.quantity + 1)}
+              onClick={() => updateQuantity(item.id, item.quantity + 1)}
               className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:scale-110"
               style={{ background: 'var(--color-accent)' }}
             >
@@ -83,7 +83,7 @@ export default function CartItem({ item }) {
 
       {/* Remove */}
       <button
-        onClick={() => removeItem({ _id: item._id })}
+        onClick={() => removeItem({ _id: item.id })}
         className="flex-shrink-0 p-1.5 rounded-lg transition-colors hover:bg-red-50"
       >
         <Trash2 size={15} style={{ color: 'var(--color-text-light)' }}

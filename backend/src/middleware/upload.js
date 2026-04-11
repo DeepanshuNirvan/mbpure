@@ -18,7 +18,9 @@ const storage = multer.diskStorage({
     const routePath = req.baseUrl || '';
     if (routePath.includes('product')) {
       subfolder = 'products';
-    } else if (routePath.includes('blog')) {
+    } else if (routePath.includes('categor')) {
+      subfolder = 'categories';
+    } else if (routePath.includes('blog') || routePath.includes('Blog')) {
       subfolder = 'blogs';
     } else if (routePath.includes('setting')) {
       subfolder = 'logos';

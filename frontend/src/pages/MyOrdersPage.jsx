@@ -175,7 +175,7 @@ export default function MyOrdersPage() {
               ) : (
                 <div className="space-y-4">
                   {orders.map(order => (
-                    <div key={order._id} className="rounded-2xl overflow-hidden"
+                    <div key={order.id} className="rounded-2xl overflow-hidden"
                       style={{ border: '1px solid var(--color-border)', background: 'var(--color-bg-card)' }}>
                       <div className="p-4">
                         <div className="flex items-start justify-between">
@@ -195,8 +195,8 @@ export default function MyOrdersPage() {
                               }}>
                               {order.status}
                             </span>
-                            <button onClick={() => setExpandedOrder(expandedOrder === order._id ? null : order._id)}>
-                              {expandedOrder === order._id
+                            <button onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}>
+                              {expandedOrder === order.id
                                 ? <ChevronUp size={16} style={{ color: 'var(--color-text-muted)' }} />
                                 : <ChevronDown size={16} style={{ color: 'var(--color-text-muted)' }} />}
                             </button>
@@ -213,7 +213,7 @@ export default function MyOrdersPage() {
                       </div>
 
                       <AnimatePresence>
-                        {expandedOrder === order._id && (
+                        {expandedOrder === order.id && (
                           <motion.div
                             initial={{ height: 0 }} animate={{ height: 'auto' }}
                             exit={{ height: 0 }} className="overflow-hidden"

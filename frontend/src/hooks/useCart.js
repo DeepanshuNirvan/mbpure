@@ -22,7 +22,7 @@ export const useCart = () => {
   }
 
   const handleRemoveItem = (product) => {
-    removeItem(product._id || product)
+    removeItem(product.id || product._id || product)
     toast.success('Item removed from cart')
   }
 

@@ -17,7 +17,8 @@ export const useCartStore = create(
 
       addItem: (product, quantity = 1) => {
         const { items } = get()
-        const existingIndex = items.findIndex(i => i._id === product._id)
+        const productId = product.id || product._id
+        const existingIndex = items.findIndex(i => i.id === productId)
 
         let newItems
         if (existingIndex >= 0) {
@@ -28,7 +29,7 @@ export const useCartStore = create(
           )
         } else {
           newItems = [...items, {
-            _id: product._id,
+            id: productId,
             name: product.name,
             slug: product.slug,
             price: product.price,
@@ -45,7 +46,7 @@ export const useCartStore = create(
       },
 
       removeItem: (productId) => {
-        const newItems = get().items.filter(item => item._id !== productId)
+        const newItems = get().items.filter(item => item.id !== productId)
         const { count, subtotal } = calculateTotals(newItems)
         set({ items: newItems, count, subtotal })
       },
@@ -56,7 +57,7 @@ export const useCartStore = create(
           return
         }
         const newItems = get().items.map(item =>
-          item._id === productId
+          item.id === productId
             ? { ...item, quantity: Math.min(quantity, item.stock || 99) }
             : item
         )
@@ -71,12 +72,12 @@ export const useCartStore = create(
       setCartOpen: (isOpen) => set({ isOpen }),
 
       getItemQuantity: (productId) => {
-        const item = get().items.find(i => i._id === productId)
+        const item = get().items.find(i => i.id === productId)
         return item ? item.quantity : 0
       },
 
       isInCart: (productId) => {
-        return get().items.some(i => i._id === productId)
+        return get().items.some(i => i.id === productId)
       },
 
       loadCart: (items) => {
@@ -86,7 +87,7 @@ export const useCartStore = create(
     }),
     {
       name: 'mbpure-cart',
-      version: 1,
+      version: 2,
     }
   )
 )

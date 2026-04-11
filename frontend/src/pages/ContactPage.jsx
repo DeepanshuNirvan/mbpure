@@ -5,6 +5,7 @@ import { Phone, Mail, MapPin, MessageSquare, ChevronDown, Send, Instagram, Faceb
 import SEOHead from '../components/common/SEOHead'
 import ScrollReveal from '../components/animations/ScrollReveal'
 import Button from '../components/common/Button'
+import { useSettings } from '../hooks/useSettings'
 import toast from 'react-hot-toast'
 
 const faqs = [
@@ -19,6 +20,12 @@ export default function ContactPage() {
   const [openFAQ, setOpenFAQ] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
+  const { settings } = useSettings()
+
+  const phone = settings?.phone || '+91 XXXXX XXXXX'
+  const emailAddr = settings?.email || 'info@mbpure.com'
+  const address = settings?.address || 'India'
+  const social = settings?.socialLinks || {}
 
   const onSubmit = async (data) => {
     setSubmitting(true)
@@ -52,9 +59,9 @@ export default function ContactPage() {
             <div className="lg:col-span-2 space-y-4">
               <ScrollReveal>
                 {[
-                  { icon: Phone, label: 'Phone', value: '+91 XXXXX XXXXX', href: 'tel:+91XXXXXXXXXX' },
-                  { icon: Mail, label: 'Email', value: 'info@mbpure.com', href: 'mailto:info@mbpure.com' },
-                  { icon: MapPin, label: 'Address', value: 'India', href: null },
+                  { icon: Phone, label: 'Phone', value: phone, href: `tel:${phone.replace(/\s/g, '')}` },
+                  { icon: Mail, label: 'Email', value: emailAddr, href: `mailto:${emailAddr}` },
+                  { icon: MapPin, label: 'Address', value: address, href: null },
                 ].map(({ icon: Icon, label, value, href }) => (
                   <div key={label} className="flex items-start gap-4 p-4 rounded-2xl"
                     style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border-light)' }}>
@@ -79,8 +86,8 @@ export default function ContactPage() {
                   <p className="text-xs font-jost mb-3" style={{ color: 'var(--color-text-muted)' }}>Follow Us</p>
                   <div className="flex gap-3">
                     {[
-                      { icon: Instagram, label: 'Instagram', href: '#' },
-                      { icon: Facebook, label: 'Facebook', href: '#' },
+                      { icon: Instagram, label: 'Instagram', href: social.instagram || '#' },
+                      { icon: Facebook, label: 'Facebook', href: social.facebook || '#' },
                     ].map(({ icon: Icon, label, href }) => (
                       <a key={label} href={href} aria-label={label}
                         className="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110"

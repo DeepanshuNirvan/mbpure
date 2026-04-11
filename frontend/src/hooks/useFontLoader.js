@@ -44,7 +44,7 @@ export function useFontLoader() {
   const { data: settings } = useQuery({
     queryKey: ['public-settings'],
     queryFn: getPublicSettings,
-    staleTime: 1000 * 60 * 10,
+    staleTime: 1000 * 60 * 5,
   })
 
   useEffect(() => {
@@ -68,9 +68,17 @@ export function useFontLoader() {
     link.href = importUrl
     document.head.appendChild(link)
 
-    // Apply CSS variables
+    // Apply font CSS variables
     document.documentElement.style.setProperty('--font-heading', `'${headingFont}', Georgia, serif`)
     document.documentElement.style.setProperty('--font-body', `'${bodyFont}', system-ui, sans-serif`)
+
+    // Apply brand colors from settings if set by admin
+    if (settings.primaryColor) {
+      document.documentElement.style.setProperty('--color-primary-admin', settings.primaryColor)
+    }
+    if (settings.accentColor) {
+      document.documentElement.style.setProperty('--color-accent-admin', settings.accentColor)
+    }
   }, [settings])
 
   return { fontPairs: FONT_PAIRS }

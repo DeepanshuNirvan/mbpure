@@ -24,7 +24,7 @@ export default function AdminBlogs() {
     onSuccess: () => queryClient.invalidateQueries(['admin', 'blogs']),
   })
 
-  const blogs = data?.blogs || data || []
+  const blogs = data?.data || []
 
   return (
     <div>
@@ -56,7 +56,7 @@ export default function AdminBlogs() {
               <tr><td colSpan={6} className="text-center py-10 text-sm font-jost text-gray-500">No blog posts yet</td></tr>
             ) : (
               blogs.map(blog => (
-                <tr key={blog._id} className="border-b border-gray-50 hover:bg-gray-50/50">
+                <tr key={blog.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {blog.featuredImage && (
@@ -80,7 +80,7 @@ export default function AdminBlogs() {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => publishMutation.mutate({ id: blog._id, value: !blog.isPublished })}>
+                    <button onClick={() => publishMutation.mutate({ id: blog.id, value: !blog.isPublished })}>
                       {blog.isPublished
                         ? <ToggleRight size={22} style={{ color: '#22c55e' }} />
                         : <ToggleLeft size={22} className="text-gray-300" />}
@@ -95,12 +95,12 @@ export default function AdminBlogs() {
                         className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
                         <Eye size={14} className="text-gray-500" />
                       </Link>
-                      <Link to={`/admin/blogs/edit/${blog._id}`}
+                      <Link to={`/admin/blogs/edit/${blog.id}`}
                         className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors">
                         <Edit2 size={14} className="text-blue-500" />
                       </Link>
                       <button
-                        onClick={() => { if (window.confirm('Delete this post?')) deleteMutation.mutate(blog._id) }}
+                        onClick={() => { if (window.confirm('Delete this post?')) deleteMutation.mutate(blog.id) }}
                         className="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
                         <Trash2 size={14} className="text-red-500" />
                       </button>

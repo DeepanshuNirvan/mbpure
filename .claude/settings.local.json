@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -rn \"mutation\\\\.isLoading\\\\|Mutation\\\\.isLoading\" src/pages/admin/ src/pages/*.jsx src/components/)",
+      "Bash(npx vite:*)",
+      "Bash(find frontend:*)"
+    ]
+  }
+}

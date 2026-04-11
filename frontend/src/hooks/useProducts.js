@@ -12,7 +12,7 @@ export const useProducts = (params = {}) => {
   return useQuery({
     queryKey: ['products', params],
     queryFn: () => getProducts(params),
-    keepPreviousData: true,
+    placeholderData: (prev) => prev,
   })
 }
 
@@ -48,7 +48,7 @@ export const useNewArrivals = () => {
 export const useRelatedProducts = (productId, category) => {
   return useQuery({
     queryKey: ['products', 'related', productId],
-    queryFn: () => getRelatedProducts(productId, category),
+    queryFn: () => getRelatedProducts(category, productId, 4),
     enabled: !!productId && !!category,
   })
 }

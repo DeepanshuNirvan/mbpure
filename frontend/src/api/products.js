@@ -2,7 +2,8 @@ import api from './axios'
 
 export const getProducts = async (params = {}) => {
   const { data } = await api.get('/products', { params })
-  return data.data
+  // Return full response so callers can access data (products array) and pagination
+  return data
 }
 
 export const getProduct = async (slug) => {

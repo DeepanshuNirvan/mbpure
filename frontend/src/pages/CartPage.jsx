@@ -71,7 +71,7 @@ export default function CartPage() {
               <div className="lg:col-span-2 space-y-3">
                 <AnimatePresence>
                   {items.map(item => (
-                    <CartItem key={item._id} item={item} />
+                    <CartItem key={item.id} item={item} />
                   ))}
                 </AnimatePresence>
 

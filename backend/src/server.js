@@ -8,7 +8,9 @@ const startServer = async () => {
   try {
     await sequelize.authenticate();
     console.log('Database connected');
-    await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
+    // Use alter:true in development to auto-add new model columns without data loss
+    const isDev = !process.env.NODE_ENV || process.env.NODE_ENV === 'development';
+    await sequelize.sync({ alter: isDev });
     console.log('Database synced');
     app.listen(PORT, () => {
       console.log(`MB Pure server running on port ${PORT}`);

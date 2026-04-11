@@ -25,6 +25,8 @@ export const sendOtp = async (phone) => {
   return data.data
 }
 
+export const requestOTP = sendOtp
+
 export const getMyOrders = async (phone, otp) => {
   const { data } = await api.get('/orders/my-orders', { params: { phone, otp } })
   return data.data

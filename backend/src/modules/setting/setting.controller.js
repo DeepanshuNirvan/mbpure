@@ -51,10 +51,11 @@ const bulkUpdateSettings = async (req, res, next) => {
       try { settingsObj = JSON.parse(req.body.settings); } catch { /* ignore */ }
     }
 
-    // If a logo file was uploaded, store its path and inject into settings
+    // If a logo file was uploaded, store its URL and inject into settings
     if (req.file) {
-      const subfolder = req.uploadSubfolder || 'logos';
-      settingsObj.logo = `/uploads/${subfolder}/${req.file.filename}`;
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const relativePath = req.file.path.replace(/\\/g, '/').split('uploads/')[1];
+      settingsObj.logo = `${baseUrl}/uploads/${relativePath}`;
     }
 
     if (!settingsObj || typeof settingsObj !== 'object' || Object.keys(settingsObj).length === 0) {

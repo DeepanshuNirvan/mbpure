@@ -35,9 +35,10 @@ export default function ProductsPage() {
   }
 
   const { data, isLoading, isError } = useProducts(queryParams)
-  const products = data?.products || data || []
-  const totalPages = data?.totalPages || 1
-  const total = data?.total || 0
+  // paginatedResponse: { data: [...], pagination: { total, totalPages, ... } }
+  const products = data?.data || []
+  const totalPages = data?.pagination?.totalPages || 1
+  const total = data?.pagination?.total || 0
 
   const filterCount = [filters.category, filters.sort, filters.minPrice, filters.maxPrice, filters.inStock]
     .filter(Boolean).length

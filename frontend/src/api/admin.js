@@ -33,6 +33,9 @@ export const adminGetProductById = async (id) => {
   return data.data
 }
 
+// Alias used by ProductForm
+export const adminGetProduct = adminGetProductById
+
 export const adminCreateProduct = async (formData) => {
   const { data } = await api.post('/products', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
@@ -115,6 +118,10 @@ export const adminUpdateOrderStatus = async (id, status) => {
   return data.data
 }
 
+export const adminExportOrders = async (params = {}) => {
+  return api.get('/admin/orders/export', { params, responseType: 'blob' })
+}
+
 export const adminGetOrderAnalytics = async () => {
   const { data } = await api.get('/orders/analytics/summary')
   return data.data
@@ -122,7 +129,7 @@ export const adminGetOrderAnalytics = async () => {
 
 // ── Blogs ──
 export const adminGetBlogs = async (params = {}) => {
-  const { data } = await api.get('/blogs', { params: { ...params, admin: true } })
+  const { data } = await api.get('/blogs', { params: { ...params, adminView: true } })
   return data
 }
 
@@ -130,6 +137,8 @@ export const adminGetBlogById = async (id) => {
   const { data } = await api.get(`/blogs/by-id/${id}`)
   return data.data
 }
+
+export const adminGetBlog = adminGetBlogById
 
 export const adminCreateBlog = async (blogData) => {
   const { data } = await api.post('/blogs', blogData)

@@ -44,7 +44,12 @@ export default function Settings() {
 
   const mutation = useMutation({
     mutationFn: adminUpdateSettingsWithFiles,
-    onSuccess: () => { toast.success('Settings saved!'); queryClient.invalidateQueries(['admin', 'settings']) },
+    onSuccess: () => {
+      toast.success('Settings saved!')
+      queryClient.invalidateQueries(['admin', 'settings'])
+      queryClient.invalidateQueries(['settings', 'public'])
+      queryClient.invalidateQueries(['public-settings'])
+    },
     onError: () => toast.error('Failed to save settings'),
   })
 
@@ -111,10 +116,10 @@ export default function Settings() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-bodoni font-semibold text-2xl text-gray-900">Settings</h1>
-        <button onClick={handleSave} disabled={mutation.isLoading}
+        <button onClick={handleSave} disabled={mutation.isPending}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-jost font-semibold text-white disabled:opacity-50"
           style={{ background: 'linear-gradient(135deg, #D4AF37, #FFD700)' }}>
-          {mutation.isLoading ? (
+          {mutation.isPending ? (
             <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
           ) : <Save size={16} />}
           Save Changes

@@ -78,10 +78,36 @@ const getBestsellers = async (req, res, next) => {
 
 const createProduct = async (req, res, next) => {
   try {
-    const { error, value } = productCreateSchema.validate(req.body, { abortEarly: false });
+    // Parse stringified JSON fields sent via FormData
+    const body = { ...req.body };
+    if (typeof body.tags === 'string') {
+      try { body.tags = JSON.parse(body.tags); } catch { body.tags = []; }
+    }
+    if (typeof body.nutritionalInfo === 'string') {
+      try { body.nutritionalInfo = JSON.parse(body.nutritionalInfo); } catch { body.nutritionalInfo = {}; }
+    }
+    // Coerce boolean strings from FormData
+    ['isActive', 'isFeatured', 'isBestSeller', 'isNew'].forEach(f => {
+      if (body[f] !== undefined) body[f] = body[f] === 'true' || body[f] === true;
+    });
+    // Coerce numeric strings
+    ['price', 'comparePrice', 'stock', 'weight'].forEach(f => {
+      if (body[f] !== undefined && body[f] !== '') body[f] = parseFloat(body[f]);
+    });
+
+    const { error, value } = productCreateSchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);
+    }
+
+    // Handle uploaded images
+    if (req.files && req.files.length > 0) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      value.images = req.files.map((file) => {
+        const relativePath = file.path.replace(/\\/g, '/').split('uploads/')[1];
+        return { url: `${baseUrl}/uploads/${relativePath}`, alt: value.name };
+      });
     }
 
     const product = await productService.createProduct(value);
@@ -93,10 +119,42 @@ const createProduct = async (req, res, next) => {
 
 const updateProduct = async (req, res, next) => {
   try {
-    const { error, value } = productUpdateSchema.validate(req.body, { abortEarly: false });
+    // Parse stringified JSON fields sent via FormData
+    const body = { ...req.body };
+    if (typeof body.tags === 'string') {
+      try { body.tags = JSON.parse(body.tags); } catch { body.tags = []; }
+    }
+    if (typeof body.nutritionalInfo === 'string') {
+      try { body.nutritionalInfo = JSON.parse(body.nutritionalInfo); } catch { body.nutritionalInfo = {}; }
+    }
+    ['isActive', 'isFeatured', 'isBestSeller', 'isNew'].forEach(f => {
+      if (body[f] !== undefined) body[f] = body[f] === 'true' || body[f] === true;
+    });
+    ['price', 'comparePrice', 'stock', 'weight'].forEach(f => {
+      if (body[f] !== undefined && body[f] !== '') body[f] = parseFloat(body[f]);
+    });
+
+    const { error, value } = productUpdateSchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);
+    }
+
+    // Handle newly uploaded images (merge with existing kept images)
+    if (req.files && req.files.length > 0) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const newImages = req.files.map((file) => {
+        const relativePath = file.path.replace(/\\/g, '/').split('uploads/')[1];
+        return { url: `${baseUrl}/uploads/${relativePath}`, alt: value.name || '' };
+      });
+      // existingImages sent from frontend as JSON string
+      let existing = [];
+      if (body.existingImages) {
+        try { existing = JSON.parse(body.existingImages); } catch { existing = []; }
+      }
+      value.images = [...existing, ...newImages];
+    } else if (body.existingImages) {
+      try { value.images = JSON.parse(body.existingImages); } catch { /* keep current */ }
     }
 
     const product = await productService.updateProduct(req.params.id, value);
@@ -145,7 +203,7 @@ const removeProductImage = async (req, res, next) => {
 
 const updateStock = async (req, res, next) => {
   try {
-    const { quantity } = req.body;
+    const quantity = req.body.quantity !== undefined ? req.body.quantity : req.body.stock;
     if (quantity === undefined) {
       return errorResponse(res, 'Quantity is required', 400);
     }
@@ -206,7 +264,7 @@ const getProductById = async (req, res, next) => {
       include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'slug'] }]
     });
     if (!product) return errorResponse(res, 'Product not found', 404);
-    return successResponse(res, product);
+    return successResponse(res, { product });
   } catch (err) {
     next(err);
   }

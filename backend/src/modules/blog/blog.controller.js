@@ -39,7 +39,21 @@ const getBlog = async (req, res, next) => {
 
 const createBlog = async (req, res, next) => {
   try {
-    const { error, value } = blogSchema.validate(req.body, { abortEarly: false });
+    const body = { ...req.body };
+    // Handle uploaded featured image
+    if (req.file) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const relativePath = req.file.path.replace(/\\/g, '/').split('uploads/')[1];
+      body.featuredImage = `${baseUrl}/uploads/${relativePath}`;
+    }
+    // Parse tags from FormData JSON string
+    if (typeof body.tags === 'string') {
+      try { body.tags = JSON.parse(body.tags); } catch { body.tags = []; }
+    }
+    // Coerce boolean
+    if (body.isPublished !== undefined) body.isPublished = body.isPublished === 'true' || body.isPublished === true;
+
+    const { error, value } = blogSchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);
@@ -54,7 +68,21 @@ const createBlog = async (req, res, next) => {
 
 const updateBlog = async (req, res, next) => {
   try {
-    const { error, value } = blogUpdateSchema.validate(req.body, { abortEarly: false });
+    const body = { ...req.body };
+    // Handle uploaded featured image
+    if (req.file) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const relativePath = req.file.path.replace(/\\/g, '/').split('uploads/')[1];
+      body.featuredImage = `${baseUrl}/uploads/${relativePath}`;
+    }
+    // Parse tags from FormData JSON string
+    if (typeof body.tags === 'string') {
+      try { body.tags = JSON.parse(body.tags); } catch { body.tags = []; }
+    }
+    // Coerce boolean
+    if (body.isPublished !== undefined) body.isPublished = body.isPublished === 'true' || body.isPublished === true;
+
+    const { error, value } = blogUpdateSchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);
@@ -94,7 +122,7 @@ const getBlogById = async (req, res, next) => {
     const { Blog } = require('../../models');
     const blog = await Blog.findByPk(req.params.id);
     if (!blog) return errorResponse(res, 'Blog not found', 404);
-    return successResponse(res, blog);
+    return successResponse(res, { blog });
   } catch (err) {
     next(err);
   }

@@ -3,12 +3,18 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react'
 import { useBestsellers } from '../../hooks/useProducts'
+import { useSettings } from '../../hooks/useSettings'
 import ProductCard from '../common/ProductCard'
 import SkeletonCard from '../common/SkeletonCard'
 import ScrollReveal from '../animations/ScrollReveal'
 
 export default function FeaturedProducts() {
   const { data, isLoading } = useBestsellers()
+  const { settings } = useSettings()
+  const rawTitle = settings?.homepageSectionTitle1 || 'Our Bestsellers'
+  const titleParts = rawTitle.split(' ')
+  const titlePrefix = titleParts.slice(0, -1).join(' ')
+  const titleLast   = titleParts[titleParts.length - 1]
   const scrollRef = useRef(null)
 
   const products = data?.products || data || []
@@ -28,8 +34,8 @@ export default function FeaturedProducts() {
                 Customer Favorites
               </p>
               <h2 className="font-bodoni text-3xl sm:text-4xl font-semibold" style={{ color: 'var(--color-text)' }}>
-                Our{' '}
-                <span className="text-gradient-gold">Bestsellers</span>
+                {titlePrefix && <>{titlePrefix}{' '}</>}
+                <span className="text-gradient-gold">{titleLast}</span>
               </h2>
               <div className="section-divider mt-4 ml-0" style={{ margin: '16px 0 0' }} />
             </div>
@@ -55,7 +61,7 @@ export default function FeaturedProducts() {
           {isLoading
             ? Array(8).fill(0).map((_, i) => <SkeletonCard key={i} />)
             : products.slice(0, 8).map((product, i) => (
-              <ProductCard key={product._id} product={product} index={i} />
+              <ProductCard key={product.id} product={product} index={i} />
             ))}
         </div>
 
@@ -71,7 +77,7 @@ export default function FeaturedProducts() {
               </div>
             ))
             : products.slice(0, 8).map((product, i) => (
-              <div key={product._id} className="flex-shrink-0 w-48">
+              <div key={product.id} className="flex-shrink-0 w-48">
                 <ProductCard product={product} index={i} />
               </div>
             ))}

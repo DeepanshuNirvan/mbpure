@@ -35,7 +35,18 @@ const getCategory = async (req, res, next) => {
 
 const createCategory = async (req, res, next) => {
   try {
-    const { error, value } = categorySchema.validate(req.body, { abortEarly: false });
+    const body = { ...req.body };
+    // Handle uploaded image file
+    if (req.file) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const relativePath = req.file.path.replace(/\\/g, '/').split('uploads/')[1];
+      body.imageUrl = `${baseUrl}/uploads/${relativePath}`;
+    }
+    // Coerce boolean strings from FormData
+    if (body.isActive !== undefined) body.isActive = body.isActive === 'true' || body.isActive === true;
+    if (body.displayOrder !== undefined && body.displayOrder !== '') body.displayOrder = parseInt(body.displayOrder, 10);
+
+    const { error, value } = categorySchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);
@@ -50,7 +61,18 @@ const createCategory = async (req, res, next) => {
 
 const updateCategory = async (req, res, next) => {
   try {
-    const { error, value } = categoryUpdateSchema.validate(req.body, { abortEarly: false });
+    const body = { ...req.body };
+    // Handle uploaded image file
+    if (req.file) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const relativePath = req.file.path.replace(/\\/g, '/').split('uploads/')[1];
+      body.imageUrl = `${baseUrl}/uploads/${relativePath}`;
+    }
+    // Coerce types from FormData
+    if (body.isActive !== undefined) body.isActive = body.isActive === 'true' || body.isActive === true;
+    if (body.displayOrder !== undefined && body.displayOrder !== '') body.displayOrder = parseInt(body.displayOrder, 10);
+
+    const { error, value } = categoryUpdateSchema.validate(body, { abortEarly: false, allowUnknown: true, stripUnknown: true });
     if (error) {
       const errors = error.details.map((d) => ({ field: d.path.join('.'), message: d.message.replace(/['"]/g, '') }));
       return errorResponse(res, 'Validation failed', 422, errors);

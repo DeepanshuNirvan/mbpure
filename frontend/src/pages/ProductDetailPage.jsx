@@ -29,7 +29,7 @@ export default function ProductDetailPage() {
   const product = data?.product || data
 
   const { data: relatedData } = useRelatedProducts(
-    product?._id,
+    product?.id,
     product?.category?.slug || product?.category
   )
   const relatedProducts = relatedData?.products || relatedData || []
@@ -52,7 +52,7 @@ export default function ProductDetailPage() {
   const discount = product.comparePrice > product.price
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
     : 0
-  const inWishlist = isInWishlist(product._id)
+  const inWishlist = isInWishlist(product.id)
   const isOutOfStock = product.stock === 0
 
   const handleAddToCart = async () => {
@@ -323,7 +323,7 @@ export default function ProductDetailPage() {
                 )}
 
                 {activeTab === 'reviews' && (
-                  <ReviewSection productId={product._id} />
+                  <ReviewSection productId={product.id} />
                 )}
               </motion.div>
             </AnimatePresence>
@@ -337,7 +337,7 @@ export default function ProductDetailPage() {
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {relatedProducts.slice(0, 4).map((p, i) => (
-                  <ProductCard key={p._id} product={p} index={i} />
+                  <ProductCard key={p.id} product={p} index={i} />
                 ))}
               </div>
             </div>

@@ -9,10 +9,11 @@ export const useWishlistStore = create(
 
       addItem: (product) => {
         const { items } = get()
-        if (items.some(i => i._id === product._id)) return
+        const productId = product.id || product._id || product.productId
+        if (items.some(i => i.id === productId)) return
 
         const newItems = [...items, {
-          _id: product._id,
+          id: productId,
           name: product.name,
           slug: product.slug,
           price: product.price,
@@ -24,14 +25,15 @@ export const useWishlistStore = create(
       },
 
       removeItem: (productId) => {
-        const newItems = get().items.filter(i => i._id !== productId)
+        const newItems = get().items.filter(i => i.id !== productId)
         set({ items: newItems, count: newItems.length })
       },
 
       toggleItem: (product) => {
         const { items } = get()
-        if (items.some(i => i._id === product._id)) {
-          get().removeItem(product._id)
+        const productId = product.id || product._id
+        if (items.some(i => i.id === productId)) {
+          get().removeItem(productId)
           return false
         } else {
           get().addItem(product)
@@ -40,7 +42,7 @@ export const useWishlistStore = create(
       },
 
       isInWishlist: (productId) => {
-        return get().items.some(i => i._id === productId)
+        return get().items.some(i => i.id === productId)
       },
 
       clearWishlist: () => {
@@ -49,7 +51,7 @@ export const useWishlistStore = create(
     }),
     {
       name: 'mbpure-wishlist',
-      version: 1,
+      version: 2,
     }
   )
 )

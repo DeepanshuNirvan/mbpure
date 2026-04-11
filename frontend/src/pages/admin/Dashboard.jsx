@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  TrendingUp, ShoppingBag, Package, Clock, ArrowRight
+  TrendingUp, ShoppingBag, Package, Clock, ArrowRight, ArrowUp, ArrowDown
 } from 'lucide-react'
 import { getDashboardStats } from '../../api/admin'
 import { format } from 'date-fns'

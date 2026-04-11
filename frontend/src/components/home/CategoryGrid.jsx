@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getCategories } from '../../api/categories'
+import { useSettings } from '../../hooks/useSettings'
 import CategoryCard from '../common/CategoryCard'
 import ScrollReveal, { StaggerReveal } from '../animations/ScrollReveal'
 import { ArrowRight } from 'lucide-react'
@@ -27,6 +28,11 @@ export default function CategoryGrid() {
     queryFn: getCategories,
     staleTime: 1000 * 60 * 10,
   })
+  const { settings } = useSettings()
+  const rawTitle = settings?.homepageSectionTitle2 || 'Explore Our Range'
+  const titleParts = rawTitle.split(' ')
+  const titlePrefix = titleParts.slice(0, -1).join(' ')
+  const titleLast   = titleParts[titleParts.length - 1]
 
   const categories = data?.categories || data || fallbackCategories
 
@@ -38,7 +44,8 @@ export default function CategoryGrid() {
             Explore
           </p>
           <h2 className="font-bodoni text-3xl sm:text-4xl font-semibold mb-3" style={{ color: 'var(--color-text)' }}>
-            Our <span className="text-gradient-gold">Product Range</span>
+            {titlePrefix && <>{titlePrefix}{' '}</>}
+            <span className="text-gradient-gold">{titleLast}</span>
           </h2>
           <div className="section-divider" />
         </ScrollReveal>

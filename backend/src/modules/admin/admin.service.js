@@ -72,15 +72,16 @@ const getDashboardStats = async () => {
     }
   );
 
-  // Top products by order count
+  // Top products by order count — avoid GROUP BY on JSONB images column
   const topProducts = await sequelize.query(
     `SELECT
-      p.id, p.name, p.price, p.images,
-      COUNT(oi.id) as orderCount,
-      SUM(oi.quantity) as totalSold
+      p.id, p.name, p.price,
+      (SELECT images FROM products WHERE id = p.id) as images,
+      COUNT(oi.id) as "orderCount",
+      COALESCE(SUM(oi.quantity), 0) as "totalSold"
     FROM products p
     LEFT JOIN order_items oi ON p.id = oi."productId"
-    GROUP BY p.id, p.name, p.price, p.images
+    GROUP BY p.id, p.name, p.price
     ORDER BY "totalSold" DESC NULLS LAST
     LIMIT 5`,
     { type: QueryTypes.SELECT }
@@ -277,20 +278,21 @@ const getRevenueChart = async (period = '7d') => {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
 
-  const orders = await Order.findAll({
-    where: {
-      createdAt: { [Op.gte]: startDate },
-      paymentStatus: 'paid',
-    },
-    attributes: [
-      [fn('DATE', col('createdAt')), 'date'],
-      [fn('SUM', col('totalAmount')), 'revenue'],
-      [fn('COUNT', col('id')), 'orders'],
-    ],
-    group: [fn('DATE', col('createdAt'))],
-    order: [[fn('DATE', col('createdAt')), 'ASC']],
-    raw: true,
-  });
+  // Use raw SQL for PostgreSQL-compatible date grouping
+  const orders = await sequelize.query(
+    `SELECT
+      CAST("createdAt" AS DATE) as date,
+      COALESCE(SUM("totalAmount"), 0) as revenue,
+      COUNT(id) as orders
+    FROM orders
+    WHERE "createdAt" >= :startDate AND "paymentStatus" = 'paid'
+    GROUP BY CAST("createdAt" AS DATE)
+    ORDER BY CAST("createdAt" AS DATE) ASC`,
+    {
+      replacements: { startDate },
+      type: QueryTypes.SELECT
+    }
+  );
 
   return orders.map((o) => ({
     date: o.date,

@@ -67,7 +67,7 @@ export default function CheckoutPage() {
         pincode: formData.pincode,
       },
       items: items.map(item => ({
-        product: item._id,
+        product: item.id,
         name: item.name,
         price: item.price,
         quantity: item.quantity,
@@ -251,8 +251,8 @@ export default function CheckoutPage() {
 
                   <div className="space-y-3 mb-5 max-h-64 overflow-y-auto pr-2">
                     {items.map(item => (
-                      <div key={item._id} className="flex items-center gap-3">
-                        <img src={item.image || `https://picsum.photos/seed/${item._id}/60/60`}
+                      <div key={item.id} className="flex items-center gap-3">
+                        <img src={item.image || `https://picsum.photos/seed/${item.id}/60/60`}
                           alt={item.name} className="w-12 h-12 rounded-lg object-cover flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-jost truncate" style={{ color: 'var(--color-text)' }}>{item.name}</p>

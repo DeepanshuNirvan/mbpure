@@ -2,6 +2,7 @@ import React, { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import { ArrowDown, ShoppingBag, Leaf, Star } from 'lucide-react'
+import { useSettings } from '../../hooks/useSettings'
 
 // Spice dot particle
 function SpiceDot({ x, y, size, color, delay, duration, rotate }) {
@@ -89,6 +90,7 @@ const DOTS = [
 export default function HeroSection() {
   const containerRef = useRef(null)
   const { scrollY } = useScroll()
+  const { settings } = useSettings()
 
   // Multi-layer parallax — each layer moves at different speeds
   const bgY       = useSpring(useTransform(scrollY, [0, 700], [0, 180]),  { stiffness: 80, damping: 22 })
@@ -99,12 +101,8 @@ export default function HeroSection() {
   const heroOp    = useTransform(scrollY, [0, 420], [1, 0])
   const heroScale = useTransform(scrollY, [0, 420], [1, 0.96])
 
-  const words = [
-    { t: 'Pure',     gold: false },
-    { t: 'Flavors,', gold: true  },
-    { t: 'Pure',     gold: false },
-    { t: 'Life.',    gold: true  },
-  ]
+  const tagline = settings?.heroTagline || 'Pure Flavors, Pure Life.'
+  const words = tagline.split(' ').map((t, i) => ({ t, gold: i % 2 !== 0 }))
 
   const scrollToNext = () => {
     const el = document.getElementById('marquee-section') || document.getElementById('categories-section')
@@ -213,8 +211,7 @@ export default function HeroSection() {
               }}
               className="mx-auto lg:mx-0 mb-9"
             >
-              Premium spices, dry fruits, and FMCG essentials — sourced directly
-              from nature's finest farms. Experience the purity of tradition.
+              {settings?.heroSubtitle || 'Premium spices, dry fruits, and FMCG essentials — sourced directly from nature\'s finest farms. Experience the purity of tradition.'}
             </motion.p>
 
             {/* CTAs */}

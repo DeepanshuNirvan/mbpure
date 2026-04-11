@@ -106,7 +106,7 @@ export default function BlogsPage() {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filtered.map((blog, i) => (
-                <ScrollReveal key={blog._id} delay={i * 0.08}>
+                <ScrollReveal key={blog.id} delay={i * 0.08}>
                   <Link to={`/blog/${blog.slug}`} className="block group">
                     <div className="rounded-2xl overflow-hidden h-full"
                       style={{

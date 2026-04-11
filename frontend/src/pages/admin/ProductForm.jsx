@@ -6,6 +6,14 @@ import { adminGetProduct, adminCreateProduct, adminUpdateProduct, adminGetCatego
 import { Upload, X, Plus, ArrowLeft } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+const UNIT_OPTIONS = [
+  { value: 'g', label: 'Grams (g)' },
+  { value: 'kg', label: 'Kilograms (kg)' },
+  { value: 'ml', label: 'Millilitres (ml)' },
+  { value: 'l', label: 'Litres (l)' },
+  { value: 'pcs', label: 'Pieces (pcs)' },
+]
+
 export default function ProductForm() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -28,19 +36,42 @@ export default function ProductForm() {
   })
 
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({
-    defaultValues: { isActive: true, isFeatured: false, isBestSeller: false, isNew: false },
+    defaultValues: {
+      isActive: true, isFeatured: false, isBestSeller: false, isNew: false,
+      unit: 'g', stock: 0,
+    },
   })
 
   useEffect(() => {
-    if (productData?.product) {
-      const p = productData.product
-      reset(p)
+    // productData is the product object directly (from adminGetProduct → data.data)
+    const p = productData?.product || productData
+    if (p && p.id) {
+      reset({
+        name: p.name || '',
+        shortDescription: p.shortDescription || '',
+        description: p.description || '',
+        price: p.price || '',
+        comparePrice: p.comparePrice || '',
+        sku: p.sku || '',
+        stock: p.stock ?? 0,
+        categoryId: p.categoryId || '',
+        unit: p.unit || 'g',
+        weight: p.weight || '',
+        metaTitle: p.metaTitle || '',
+        metaDescription: p.metaDescription || '',
+        isActive: p.isActive ?? true,
+        isFeatured: p.isFeatured ?? false,
+        isBestSeller: p.isBestSeller ?? false,
+        isNew: p.isNew ?? false,
+        customBadge: p.customBadge || '',
+        badgeColor: p.badgeColor || '',
+      })
       setTags(p.tags || [])
-      if (p.nutritionalInfo) {
+      if (p.nutritionalInfo && Object.keys(p.nutritionalInfo).length > 0) {
         setNutritionalInfo(Object.entries(p.nutritionalInfo).map(([key, value]) => ({ key, value })))
       }
-      if (p.images) {
-        setImagePreviews(p.images.map(img => ({ url: img.url || img, existing: true })))
+      if (p.images && p.images.length > 0) {
+        setImagePreviews(p.images.map(img => ({ url: img.url || img, existing: true, data: img })))
       }
     }
   }, [productData, reset])
@@ -57,7 +88,7 @@ export default function ProductForm() {
   const onSubmit = (data) => {
     const formData = new FormData()
     Object.entries(data).forEach(([key, val]) => {
-      if (val !== undefined && val !== null && key !== 'images') {
+      if (val !== undefined && val !== null && val !== '') {
         formData.append(key, typeof val === 'boolean' ? String(val) : val)
       }
     })
@@ -67,7 +98,11 @@ export default function ProductForm() {
     nutritionalInfo.filter(n => n.key).forEach(n => { nutritionalObj[n.key] = n.value })
     formData.append('nutritionalInfo', JSON.stringify(nutritionalObj))
 
-    // Append new files
+    // Existing images (keep) — send as JSON so backend can merge
+    const existingImages = imagePreviews.filter(img => img.existing).map(img => img.data)
+    formData.append('existingImages', JSON.stringify(existingImages))
+
+    // New files
     imagePreviews.forEach(img => {
       if (img.file) formData.append('images', img.file)
     })
@@ -81,6 +116,7 @@ export default function ProductForm() {
       const url = URL.createObjectURL(file)
       setImagePreviews(prev => [...prev, { url, file }])
     })
+    e.target.value = ''
   }
 
   const removeImage = (index) => {
@@ -110,7 +146,7 @@ export default function ProductForm() {
     )
   }
 
-  const categories = categoriesData?.categories || categoriesData || []
+  const categories = Array.isArray(categoriesData) ? categoriesData : (categoriesData?.categories || categoriesData?.data || [])
 
   return (
     <div>
@@ -136,20 +172,22 @@ export default function ProductForm() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Product Name *</label>
-                  <input {...register('name', { required: true })}
+                  <input {...register('name', { required: 'Name is required' })}
                     placeholder="Enter product name"
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+                  {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Price (₹) *</label>
-                    <input type="number" {...register('price', { required: true, min: 0 })}
-                      placeholder="0"
+                    <input type="number" step="0.01" {...register('price', { required: 'Price is required', min: 0 })}
+                      placeholder="0.00"
                       className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+                    {errors.price && <p className="text-xs text-red-500 mt-1">{errors.price.message}</p>}
                   </div>
                   <div>
                     <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Compare Price (₹)</label>
-                    <input type="number" {...register('comparePrice', { min: 0 })}
+                    <input type="number" step="0.01" {...register('comparePrice', { min: 0 })}
                       placeholder="Original price"
                       className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
                   </div>
@@ -163,17 +201,33 @@ export default function ProductForm() {
                   </div>
                   <div>
                     <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Unit</label>
-                    <input {...register('unit')} placeholder="e.g., 100g, 250ml"
+                    <select {...register('unit')}
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400 bg-white">
+                      {UNIT_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">SKU</label>
+                    <input {...register('sku')} placeholder="e.g. MBP-001"
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Weight (g)</label>
+                    <input type="number" step="0.01" {...register('weight', { min: 0 })} placeholder="e.g. 250"
                       className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-jost font-medium text-gray-600 mb-1.5">Category</label>
-                  <select {...register('category')}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400">
+                  <select {...register('categoryId')}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400 bg-white">
                     <option value="">Select Category</option>
                     {categories.map(cat => (
-                      <option key={cat._id} value={cat._id}>{cat.name}</option>
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
                     ))}
                   </select>
                 </div>
@@ -257,9 +311,9 @@ export default function ProductForm() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
               <h2 className="font-jost font-semibold text-gray-900 mb-4">SEO</h2>
               <div className="space-y-3">
-                <input {...register('seoTitle')} placeholder="SEO Title (leave blank to use product name)"
+                <input {...register('metaTitle')} placeholder="SEO Title (leave blank to use product name)"
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400" />
-                <textarea {...register('seoDescription')} rows={2} placeholder="Meta description..."
+                <textarea {...register('metaDescription')} rows={2} placeholder="Meta description..."
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-jost focus:outline-none focus:border-yellow-400 resize-none" />
               </div>
             </div>
@@ -340,10 +394,10 @@ export default function ProductForm() {
             </div>
 
             {/* Submit */}
-            <button type="submit" disabled={mutation.isLoading}
+            <button type="submit" disabled={mutation.isPending}
               className="w-full py-3.5 rounded-xl font-jost font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50"
               style={{ background: 'linear-gradient(135deg, #D4AF37, #FFD700)' }}>
-              {mutation.isLoading ? (
+              {mutation.isPending ? (
                 <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               ) : isEdit ? 'Update Product' : 'Create Product'}
             </button>

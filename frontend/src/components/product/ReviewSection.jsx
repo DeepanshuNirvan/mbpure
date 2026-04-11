@@ -76,7 +76,7 @@ export default function ReviewSection({ productId }) {
       {/* Reviews List */}
       <div className="space-y-4 mb-6">
         {reviews.map((review) => (
-          <div key={review._id} className="p-4 rounded-xl"
+          <div key={review.id} className="p-4 rounded-xl"
             style={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border-light)' }}>
             <div className="flex items-start justify-between mb-2">
               <div>

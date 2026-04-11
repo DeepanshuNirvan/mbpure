@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Phone, Mail, MapPin, Instagram, Facebook, Twitter, Youtube, Send } from 'lucide-react'
 import { useScrollAnimation } from '../../hooks/useScrollAnimation'
+import { useSettings } from '../../hooks/useSettings'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -30,6 +31,14 @@ export default function Footer() {
   const [email, setEmail] = useState('')
   const [subscribing, setSubscribing] = useState(false)
   const { ref, controls, variants } = useScrollAnimation(0.05)
+  const { settings } = useSettings()
+
+  const phone = settings?.phone || '+91 XXXXX XXXXX'
+  const emailAddr = settings?.email || 'info@mbpure.com'
+  const address = settings?.address || 'India'
+  const social = settings?.socialLinks || {}
+  const siteName = settings?.siteName || 'MB Pure'
+  const tagline = settings?.siteTagline || settings?.tagline || 'Pure Flavors, Pure Life'
 
   const handleSubscribe = async (e) => {
     e.preventDefault()
@@ -61,15 +70,15 @@ export default function Footer() {
             <div className="flex items-center gap-2 mb-4">
               <div className="w-10 h-10 rounded-full flex items-center justify-center"
                 style={{ background: 'linear-gradient(135deg, #D4AF37, #FFD700)' }}>
-                <span className="text-white font-bodoni font-bold text-sm">MB</span>
+                <span className="text-white font-bodoni font-bold text-sm">{siteName.slice(0, 2).toUpperCase()}</span>
               </div>
               <div>
                 <span className="font-bodoni font-bold text-xl tracking-wide" style={{ color: '#D4AF37' }}>
-                  MB Pure
+                  {siteName}
                 </span>
                 <p className="text-[9px] tracking-[0.15em] uppercase font-jost"
                   style={{ color: 'rgba(245, 240, 232, 0.6)' }}>
-                  Pure Flavors, Pure Life
+                  {tagline}
                 </p>
               </div>
             </div>
@@ -82,10 +91,10 @@ export default function Footer() {
             {/* Social Links */}
             <div className="flex gap-3">
               {[
-                { icon: Instagram, href: '#', label: 'Instagram' },
-                { icon: Facebook, href: '#', label: 'Facebook' },
-                { icon: Twitter, href: '#', label: 'Twitter' },
-                { icon: Youtube, href: '#', label: 'YouTube' },
+                { icon: Instagram, href: social.instagram || '#', label: 'Instagram' },
+                { icon: Facebook, href: social.facebook || '#', label: 'Facebook' },
+                { icon: Twitter, href: social.twitter || '#', label: 'Twitter' },
+                { icon: Youtube, href: social.youtube || '#', label: 'YouTube' },
               ].map(({ icon: Icon, href, label }) => (
                 <a key={label} href={href} aria-label={label}
                   className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110"
@@ -153,27 +162,33 @@ export default function Footer() {
               Get in Touch
             </h3>
             <ul className="space-y-3 mb-6">
-              <li>
-                <a href="tel:+91XXXXXXXXXX" className="flex items-center gap-2.5 text-sm font-jost hover:text-[#D4AF37] transition-colors"
-                  style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
-                  <Phone size={14} style={{ color: '#D4AF37', flexShrink: 0 }} />
-                  +91 XXXXX XXXXX
-                </a>
-              </li>
-              <li>
-                <a href="mailto:info@mbpure.com" className="flex items-center gap-2.5 text-sm font-jost hover:text-[#D4AF37] transition-colors"
-                  style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
-                  <Mail size={14} style={{ color: '#D4AF37', flexShrink: 0 }} />
-                  info@mbpure.com
-                </a>
-              </li>
-              <li>
-                <div className="flex items-start gap-2.5 text-sm font-jost"
-                  style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
-                  <MapPin size={14} style={{ color: '#D4AF37', flexShrink: 0, marginTop: 2 }} />
-                  India
-                </div>
-              </li>
+              {phone && (
+                <li>
+                  <a href={`tel:${phone.replace(/\s/g, '')}`} className="flex items-center gap-2.5 text-sm font-jost hover:text-[#D4AF37] transition-colors"
+                    style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
+                    <Phone size={14} style={{ color: '#D4AF37', flexShrink: 0 }} />
+                    {phone}
+                  </a>
+                </li>
+              )}
+              {emailAddr && (
+                <li>
+                  <a href={`mailto:${emailAddr}`} className="flex items-center gap-2.5 text-sm font-jost hover:text-[#D4AF37] transition-colors"
+                    style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
+                    <Mail size={14} style={{ color: '#D4AF37', flexShrink: 0 }} />
+                    {emailAddr}
+                  </a>
+                </li>
+              )}
+              {address && (
+                <li>
+                  <div className="flex items-start gap-2.5 text-sm font-jost"
+                    style={{ color: 'rgba(245, 240, 232, 0.7)' }}>
+                    <MapPin size={14} style={{ color: '#D4AF37', flexShrink: 0, marginTop: 2 }} />
+                    {address}
+                  </div>
+                </li>
+              )}
             </ul>
 
             {/* Newsletter */}
@@ -216,7 +231,7 @@ export default function Footer() {
           style={{ borderColor: 'rgba(212, 175, 55, 0.15)' }}>
           <p className="text-xs font-jost text-center sm:text-left"
             style={{ color: 'rgba(245, 240, 232, 0.5)' }}>
-            &copy; {new Date().getFullYear()} MB Pure. All rights reserved. Made with love in India.
+            &copy; {new Date().getFullYear()} {siteName}. All rights reserved. Made with love in India.
           </p>
           <div className="flex items-center gap-4">
             <Link to="/privacy-policy" className="text-xs font-jost hover:text-[#D4AF37] transition-colors"

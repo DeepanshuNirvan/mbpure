@@ -39,8 +39,8 @@ export default function AdminOrders() {
     onError: () => toast.error('Failed to update status'),
   })
 
-  const orders = data?.orders || []
-  const totalPages = data?.totalPages || 1
+  const orders = data?.orders || data?.data || []
+  const totalPages = data?.pagination?.totalPages || data?.totalPages || 1
 
   const handleExport = async () => {
     try {
@@ -58,7 +58,7 @@ export default function AdminOrders() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="font-bodoni font-semibold text-2xl text-gray-900">Orders</h1>
-          <p className="text-sm font-jost text-gray-500">{data?.total || 0} total orders</p>
+          <p className="text-sm font-jost text-gray-500">{data?.pagination?.total || data?.total || 0} total orders</p>
         </div>
         <button onClick={handleExport}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-jost font-medium border border-gray-200 hover:bg-gray-50 transition-colors">
@@ -110,9 +110,9 @@ export default function AdminOrders() {
               </thead>
               <tbody>
                 {orders.map(order => (
-                  <tr key={order._id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                  <tr key={order.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                     <td className="px-4 py-3">
-                      <Link to={`/admin/orders/${order._id}`}
+                      <Link to={`/admin/orders/${order.id}`}
                         className="text-sm font-jost font-bold" style={{ color: '#D4AF37' }}>
                         #{order.orderNumber}
                       </Link>
@@ -134,7 +134,7 @@ export default function AdminOrders() {
                       <div className="relative">
                         <select
                           value={order.status}
-                          onChange={e => statusMutation.mutate({ id: order._id, status: e.target.value })}
+                          onChange={e => statusMutation.mutate({ id: order.id, status: e.target.value })}
                           className="appearance-none px-3 py-1.5 rounded-full text-[11px] font-jost font-semibold capitalize pr-6 cursor-pointer focus:outline-none"
                           style={{
                             background: STATUS_COLORS[order.status]?.bg || '#f9fafb',
@@ -151,7 +151,7 @@ export default function AdminOrders() {
                       {format(new Date(order.createdAt), 'MMM d, yyyy')}
                     </td>
                     <td className="px-4 py-3">
-                      <Link to={`/admin/orders/${order._id}`}
+                      <Link to={`/admin/orders/${order.id}`}
                         className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors inline-flex">
                         <Eye size={14} className="text-gray-500" />
                       </Link>

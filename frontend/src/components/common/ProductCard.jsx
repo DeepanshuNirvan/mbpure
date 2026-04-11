@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, ShoppingCart, Eye, Star, Zap } from 'lucide-react'
@@ -27,12 +27,12 @@ function Badge({ label, colorKey = 'gold' }) {
   )
 }
 
-export default function ProductCard({ product, delay = 0 }) {
+function ProductCard({ product, delay = 0 }) {
   const [imgLoaded, setImgLoaded] = useState(false)
   const [addingToCart, setAddingToCart] = useState(false)
   const { addItem } = useCart()
   const { items: wishlist, addItem: addWish, removeItem: removeWish } = useWishlistStore()
-  const inWishlist = wishlist?.some(w => w.productId === product?.id)
+  const inWishlist = wishlist?.some(w => w.id === product?.id)
 
   if (!product) return null
 
@@ -65,7 +65,7 @@ export default function ProductCard({ product, delay = 0 }) {
       removeWish(id)
       toast.success('Removed from wishlist')
     } else {
-      addWish({ productId: id, name, price, image: mainImage, slug })
+      addWish({ id, name, price, image: mainImage, slug })
       toast.success('Added to wishlist!', { icon: '❤️' })
     }
   }
@@ -297,3 +297,5 @@ export default function ProductCard({ product, delay = 0 }) {
     </motion.div>
   )
 }
+
+export default memo(ProductCard)

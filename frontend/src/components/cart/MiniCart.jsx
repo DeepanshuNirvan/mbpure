@@ -65,7 +65,7 @@ export default function MiniCart({ onClose }) {
             <AnimatePresence>
               {items.map(item => (
                 <motion.div
-                  key={item._id}
+                  key={item.id}
                   layout
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -74,7 +74,7 @@ export default function MiniCart({ onClose }) {
                   style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}
                 >
                   <img
-                    src={item.image || `https://picsum.photos/seed/${item._id}/100/100`}
+                    src={item.image || `https://picsum.photos/seed/${item.id}/100/100`}
                     alt={item.name}
                     className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                   />
@@ -88,7 +88,7 @@ export default function MiniCart({ onClose }) {
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <button
-                        onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
                         className="w-5 h-5 rounded flex items-center justify-center text-xs font-bold"
                         style={{ background: 'var(--color-bg-alt)', color: 'var(--color-text)' }}>
                         -
@@ -98,7 +98,7 @@ export default function MiniCart({ onClose }) {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         className="w-5 h-5 rounded flex items-center justify-center text-xs font-bold text-white"
                         style={{ background: 'var(--color-accent)' }}>
                         +
@@ -106,7 +106,7 @@ export default function MiniCart({ onClose }) {
                     </div>
                   </div>
                   <button
-                    onClick={() => removeItem({ _id: item._id })}
+                    onClick={() => removeItem({ _id: item.id })}
                     className="text-xs self-start pt-1" style={{ color: 'var(--color-text-light)' }}>
                     <X size={14} />
                   </button>
